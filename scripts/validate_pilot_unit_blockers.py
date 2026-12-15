@@ -264,12 +264,12 @@ def validate_package() -> None:
         raise ValueError("blocker_resolution ausente en paquete")
     if resolution.get("status") != "technical_blockers_resolved_review_pending":
         raise ValueError("estado incorrecto de blocker_resolution")
-    if resolution.get("structured_resolution") != str(RESOLUTION_PATH.relative_to(ROOT)):
+    if resolution.get("structured_resolution") != RESOLUTION_PATH.relative_to(ROOT).as_posix():
         raise ValueError("structured_resolution incorrecto")
-    if resolution.get("source_extension") != str(SOURCE_PATH.relative_to(ROOT)):
+    if resolution.get("source_extension") != SOURCE_PATH.relative_to(ROOT).as_posix():
         raise ValueError("source_extension incorrecto")
     docs = set(require_list(resolution.get("documents"), "blocker_resolution.documents", 4))
-    expected = {str((DOC_DIR / name).relative_to(ROOT)) for name in EXPECTED_DOCS}
+    expected = {(DOC_DIR / name).relative_to(ROOT).as_posix() for name in EXPECTED_DOCS}
     if docs != expected:
         raise ValueError("documentos de resolución no coinciden con el paquete")
     require_list(resolution.get("resolved_technical_items"), "resolved_technical_items", 3)
@@ -327,7 +327,7 @@ def main() -> int:
             raise ValueError("estado principal de resolución incorrecto")
         if resolution.get("course_editorial_state") != "pending":
             raise ValueError("course_editorial_state debe permanecer pending")
-        if resolution.get("source_registry") != str(SOURCE_PATH.relative_to(ROOT)):
+        if resolution.get("source_registry") != SOURCE_PATH.relative_to(ROOT).as_posix():
             raise ValueError("source_registry incorrecto")
         source_ids = validate_sources()
         validate_pressure(resolution, source_ids)

@@ -42,8 +42,11 @@ def add_metadata(source: str, relative_path: str) -> str:
     url = BASE_URL + relative_path
     title = escape(head.title, quote=True)
     description = escape(head.description, quote=True)
+    prefix = '../' * relative_path.count('/')
     tags = [
         '<!-- site-metadata:start -->',
+        f'<link rel="stylesheet" href="{prefix}assets/css/navigation.css" />',
+        f'<script src="{prefix}assets/js/navigation.js" defer></script>',
         f'<link rel="canonical" href="{url}" />',
         f'<link rel="icon" type="image/svg+xml" href="{BASE_URL}assets/favicon.svg" />',
         f'<meta property="og:title" content="{title}" />',
@@ -60,10 +63,14 @@ def add_metadata(source: str, relative_path: str) -> str:
 
 
 def write_discovery_files(root: Path) -> None:
-    paths = [root / 'index.html', root / 'mapa/index.html', root / 'catalogo/index.html']
+    paths = [root / 'index.html', root / 'mapa/index.html', root / 'catalogo/index.html',
+             root / 'evaluaciones/index.html', root / 'evaluaciones/auditoria.html']
     for folder in ('ciencias-basicas', 'biologicas-medicas', 'ingenieria-biomedica', 'gestion-etica-comunicacion'):
         paths.extend((root / folder).rglob('*.html'))
-    urls = sorted({BASE_URL + p.relative_to(root).as_posix() for p in paths if p.exists()})
+    # Keep the older Engineering URL reachable but index only the current course.
+    redirects = {'ingenieria-biomedica/biologia-sistemas-modelado-cuantitativo/index.html'}
+    urls = sorted({BASE_URL + p.relative_to(root).as_posix() for p in paths
+                   if p.exists() and p.relative_to(root).as_posix() not in redirects})
     xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     xml += ''.join(f'  <url><loc>{escape(url)}</loc></url>\n' for url in urls) + '</urlset>\n'
     (root / 'sitemap.xml').write_text(xml, encoding='utf-8')

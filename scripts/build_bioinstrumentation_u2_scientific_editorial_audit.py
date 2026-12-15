@@ -16,8 +16,8 @@ READINESS_PATH = ROOT / "docs" / "pilots" / "bioinstrumentacion" / "unit-02" / "
 AUDIT_PATH = ROOT / "data" / "course_audits" / "bioinstrumentacion" / "UNIT_02_PRACTICES_ASSESSMENT_SCIENTIFIC_EDITORIAL_AUDIT_2026-07-29.json"
 REPORT_PATH = ROOT / "docs" / "pilots" / "bioinstrumentacion" / "unit-02" / "INTERNAL_SCIENTIFIC_EDITORIAL_AUDIT.md"
 
-AUDIT_RECORD_REL = str(AUDIT_PATH.relative_to(ROOT))
-REPORT_REL = str(REPORT_PATH.relative_to(ROOT))
+AUDIT_RECORD_REL = AUDIT_PATH.relative_to(ROOT).as_posix()
+REPORT_REL = REPORT_PATH.relative_to(ROOT).as_posix()
 
 
 def load_object(path: Path) -> dict[str, Any]:

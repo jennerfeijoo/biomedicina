@@ -154,7 +154,7 @@ def validate_protocol() -> dict[str, float | int]:
         raise ValueError("protocol must preserve pending course state")
     if protocol.get("full_theory_drafting_authorized") is not False:
         raise ValueError("protocol authorized theory prematurely")
-    if protocol.get("source_registry") != str(SOURCE_PATH.relative_to(ROOT)):
+    if protocol.get("source_registry") != SOURCE_PATH.relative_to(ROOT).as_posix():
         raise ValueError("protocol source registry path is incorrect")
 
     cognitive = protocol.get("cognitive_test")
@@ -331,10 +331,10 @@ def validate_repository_state() -> None:
     if not isinstance(review, dict):
         raise ValueError("package lacks human_review_protocol")
     expected_paths = {
-        "contract": str(PROTOCOL_PATH.relative_to(ROOT)),
-        "source_registry": str(SOURCE_PATH.relative_to(ROOT)),
-        "cognitive_template": str(COGNITIVE_TEMPLATE.relative_to(ROOT)),
-        "inter_rater_template": str(RATER_TEMPLATE.relative_to(ROOT)),
+        "contract": PROTOCOL_PATH.relative_to(ROOT).as_posix(),
+        "source_registry": SOURCE_PATH.relative_to(ROOT).as_posix(),
+        "cognitive_template": COGNITIVE_TEMPLATE.relative_to(ROOT).as_posix(),
+        "inter_rater_template": RATER_TEMPLATE.relative_to(ROOT).as_posix(),
         "calculator": "scripts/calculate_bioinstrumentation_u1_agreement.py",
         "validation": "scripts/validate_bioinstrumentation_u1_human_review.py",
     }

@@ -248,7 +248,7 @@ def validate_assessment_and_recovery(unit: dict[str, Any]) -> None:
     feedback = unit.get("feedback_and_recovery")
     if not isinstance(feedback, dict):
         raise ValueError("feedback and recovery contract is missing")
-    if feedback.get("misconception_bank") != str(FEEDBACK_PATH.relative_to(ROOT)):
+    if feedback.get("misconception_bank") != FEEDBACK_PATH.relative_to(ROOT).as_posix():
         raise ValueError("feedback bank path is incorrect")
     if set(feedback.get("release_policy", {})) != {"attempt_1", "attempt_2", "attempt_3_plus"}:
         raise ValueError("progressive feedback release is incomplete")
@@ -319,12 +319,12 @@ def validate_practices_sources_and_limits(unit: dict[str, Any]) -> None:
 def validate_repository_state(unit: dict[str, Any]) -> None:
     trace = unit.get("authoring_traceability")
     expected_trace = {
-        "preparation_contract": str(PREPARATION_PATH.relative_to(ROOT)),
+        "preparation_contract": PREPARATION_PATH.relative_to(ROOT).as_posix(),
         "blocker_resolution": "data/unit_preparation/bioinstrumentacion-unit-01-blocker-resolution.json",
-        "practice_contract": str(PRACTICE_PATH.relative_to(ROOT)),
-        "assessment_contract": str(ASSESSMENT_PATH.relative_to(ROOT)),
-        "feedback_bank": str(FEEDBACK_PATH.relative_to(ROOT)),
-        "provisional_authorization": str(AUTHORIZATION_PATH.relative_to(ROOT)),
+        "practice_contract": PRACTICE_PATH.relative_to(ROOT).as_posix(),
+        "assessment_contract": ASSESSMENT_PATH.relative_to(ROOT).as_posix(),
+        "feedback_bank": FEEDBACK_PATH.relative_to(ROOT).as_posix(),
+        "provisional_authorization": AUTHORIZATION_PATH.relative_to(ROOT).as_posix(),
     }
     if trace != expected_trace:
         raise ValueError("authoring traceability paths are incorrect")

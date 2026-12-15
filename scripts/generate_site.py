@@ -1197,6 +1197,9 @@ def render_unit_page(template: str, area: dict[str, Any], course: dict[str, Any]
     if advanced_unit is not None:
         replacements.update(advanced_replacements(advanced_unit))
     output = template
+    source_path = ROOT / "data" / "courses" / course["id"] / "units" / f"unit-{unit_number:02d}.json"
+    if not source_path.exists():
+        output = output.replace('class="unit-lesson"', 'class="unit-lesson" data-source="generated"', 1)
     for key, value in replacements.items():
         output = output.replace("{{ " + key + " }}", value)
     return normalize_output(add_metadata(output, output_path.relative_to(ROOT).as_posix()))

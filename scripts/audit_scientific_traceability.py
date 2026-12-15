@@ -40,7 +40,7 @@ def audit() -> dict:
     rows = []
     for path in registry_paths(DEFAULT_DIRECTORY):
         payload = load_registry(path)
-        errors = validate_repository_registry(payload, str(path.relative_to(ROOT)))
+        errors = validate_repository_registry(payload, path.relative_to(ROOT).as_posix())
         rows.append({"course_id": payload.get("subject_id"),
                      "claims": len(payload.get("claims", [])), "errors": errors})
     return {"registries": len(rows), "claims": sum(r["claims"] for r in rows),

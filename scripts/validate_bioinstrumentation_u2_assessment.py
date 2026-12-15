@@ -90,9 +90,9 @@ def validate_identity(implementation: dict[str, Any]) -> None:
         "unit_number": 2,
         "status": "implemented_internal_review",
         "course_editorial_state": "pending",
-        "source_blueprint": str(PREPARATION_PATH.relative_to(ROOT)),
-        "practice_implementation": str(PRACTICE_PATH.relative_to(ROOT)),
-        "feedback_bank": str(FEEDBACK_PATH.relative_to(ROOT)),
+        "source_blueprint": PREPARATION_PATH.relative_to(ROOT).as_posix(),
+        "practice_implementation": PRACTICE_PATH.relative_to(ROOT).as_posix(),
+        "feedback_bank": FEEDBACK_PATH.relative_to(ROOT).as_posix(),
         "external_professional_review_status": "pending_human_review",
         "full_theory_drafting_authorized": False,
         "authoral_unit_present": False,
@@ -431,12 +431,12 @@ def validate_repository_state(implementation: dict[str, Any]) -> None:
         raise ValueError("package U2 assessment section is missing")
     expected_section = {
         "status": "implemented_internal_review",
-        "contract": str(IMPLEMENTATION_PATH.relative_to(ROOT)),
-        "feedback_bank": str(FEEDBACK_PATH.relative_to(ROOT)),
+        "contract": IMPLEMENTATION_PATH.relative_to(ROOT).as_posix(),
+        "feedback_bank": FEEDBACK_PATH.relative_to(ROOT).as_posix(),
         "engine": "scripts/bioinstrumentation_u2_assessment_core.py",
         "evaluator": "scripts/evaluate_bioinstrumentation_u2_assessment.py",
         "validation": "scripts/validate_bioinstrumentation_u2_assessment.py",
-        "document": str(DOC_PATH.relative_to(ROOT)),
+        "document": DOC_PATH.relative_to(ROOT).as_posix(),
         "machine_scored_assessments": ["U2-A2", "U2-A3", "U2-A4"],
         "human_scored_assessments": ["U2-A1", "U2-A5"],
         "automatic_semantic_grading": False,
@@ -457,7 +457,7 @@ def validate_repository_state(implementation: dict[str, Any]) -> None:
     preparation = package.get("unit_02_preparation")
     if not isinstance(preparation, dict):
         raise ValueError("package U2 preparation section is missing")
-    if preparation.get("assessment_implementation") != str(IMPLEMENTATION_PATH.relative_to(ROOT)):
+    if preparation.get("assessment_implementation") != IMPLEMENTATION_PATH.relative_to(ROOT).as_posix():
         raise ValueError("package preparation assessment path is incorrect")
     if preparation.get("assessment_implementation_present") is not True:
         raise ValueError("package does not register U2 assessment presence")

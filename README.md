@@ -8,13 +8,22 @@ CitoNauta es una plataforma educativa abierta para explorar ciencias básicas, b
 
 - 94 asignaturas en cuatro áreas académicas.
 - 94 con material lectivo y actividades disponibles.
-- 15 conservan marcadores de plantilla en 87 unidades y requieren reconstrucción disciplinar.
-- 79 no contienen esos marcadores conocidos; esto no equivale a validación científica.
+- 0 conservan marcadores de plantilla conocidos en las 617 unidades examinadas.
+- 617 tests de unidad de 15 preguntas y 94 finales de 50 para práctica formativa.
+- 5 registros de afirmaciones superan las comprobaciones documentales dentro de su alcance. El informe científico conserva 1.677 hallazgos en 20 registros.
 - 0 con registro completo de afirmaciones y localizadores.
 - 0 con revisión IA validada para un alcance científico.
 - Ninguna asignatura tiene estado editorial `complete`.
 
 Una página navegable o un workflow verde demuestra integridad técnica, no validez científica. Las asignaturas permanecen en `review` hasta que sus afirmaciones estén trazadas y exista una revisión documentada adecuada al alcance. La revisión documental y los controles reproducibles no requieren un modelo de lenguaje; tampoco acreditan una revisión humana que no se haya realizado.
+
+## Recorrido de estudio
+
+Explora una de las ocho familias de la portada o abre el buscador con **Ctrl + K** o **⌘ + K**. Busca una asignatura o una unidad por su nombre. Las etiquetas de la célula ilustrada enlazan con lecciones de Biología Celular y Tisular. El mapa curricular permite consultar los fundamentos recomendados y las asignaturas siguientes.
+
+Usa **Guardar** en un curso o una unidad para añadir un enlace a **Guardados**. Los enlaces se conservan en este navegador hasta que los quites o elimines los datos del sitio. La visita a una página no registra dominio ni calificación.
+
+Los [bancos de práctica](evaluaciones/index.html) separan el reconocimiento de términos de las preguntas abiertas. El [informe de cobertura](docs/learning-content-audit-2026-12-15.md) describe la selección por objetivos, las limitaciones de los bancos y la revisión pendiente.
 
 ## Fuentes del sitio
 
@@ -63,8 +72,12 @@ Edite las fuentes canónicas, publique sus espejos y regenere las páginas:
 python scripts/publish_courses.py --all
 python scripts/sync_catalog_statuses.py
 python scripts/generate_site.py --force --with-units
+python scripts/enrich_authored_unit_pages.py
+node scripts/audit_learning_content.cjs
 python scripts/run_quality.py
 ```
+
+En PowerShell puedes usar `$env:PYTHONUTF8 = "1"` para leer los textos y símbolos matemáticos de las pruebas. Git conserva los finales de línea LF de las unidades para reproducir sus huellas SHA-256.
 
 La suite ejecuta todos los validadores, unittest, pytest, auditorías, comprobaciones de JavaScript y dos generaciones consecutivas. Guarda logs y un resumen JSON; acepta `--report-dir` para elegir su ubicación. Comprueba enlaces, recursos y anclas, además de la coherencia de las salidas versionadas. No promueve automáticamente una asignatura a `complete`.
 
@@ -88,7 +101,8 @@ El sitio es estático y se publica en [GitHub Pages](https://jennerfeijoo.github
 | Biológicas y Médicas | `/biologicas-medicas/` |
 | Ingeniería Biomédica Aplicada | `/ingenieria-biomedica/` |
 | Gestión, Ética y Comunicación | `/gestion-etica-comunicacion/` |
-| Investigación y Divulgación | `/investigacion/` |
+| Investigación y Divulgación | `/index.html#investigacion` |
+| Evaluaciones | `/evaluaciones/` |
 
 ## Contribuciones
 

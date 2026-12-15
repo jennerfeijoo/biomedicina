@@ -119,7 +119,7 @@ def validate_authorization(auth: dict[str, Any]) -> None:
     expected_review = {
         "review_type": "internal_ai_scientific_editorial_audit_accepted_by_project_owner",
         "reviewer_system": "GPT-5.6 Thinking",
-        "audit_record": str(AUDIT_PATH.relative_to(ROOT)),
+        "audit_record": AUDIT_PATH.relative_to(ROOT).as_posix(),
         "audit_status": "passed_with_corrections_applied",
         "resolved_findings": 6,
         "unresolved_critical_findings": 0,
@@ -143,7 +143,7 @@ def validate_authorization(auth: dict[str, Any]) -> None:
     external = auth.get("external_verification_gate")
     require(isinstance(external, dict), "external verification gate is missing")
     require(external.get("status") == "pending_external_professional_review", "external review is not pending")
-    require(external.get("existing_handoff") == str(HANDOFF_PATH.relative_to(ROOT)), "external handoff path is incorrect")
+    require(external.get("existing_handoff") == HANDOFF_PATH.relative_to(ROOT).as_posix(), "external handoff path is incorrect")
     require(external.get("operational_issue") == 161, "operational issue is incorrect")
     required_before = external.get("required_before")
     require(isinstance(required_before, list) and len(required_before) == 6, "external verification boundaries are incomplete")
@@ -163,10 +163,10 @@ def validate_authorization(auth: dict[str, Any]) -> None:
     next_gate = auth.get("next_gate")
     require(isinstance(next_gate, dict), "next gate is missing")
     expected_gate = {
-        "required_artifact": str(AUTHORAL_UNIT_PATH.relative_to(ROOT)),
-        "required_source_directory": str(AUTHORAL_SOURCE_DIR.relative_to(ROOT)),
-        "required_builder": str(AUTHORAL_BUILDER.relative_to(ROOT)),
-        "required_validator": str(AUTHORAL_VALIDATOR.relative_to(ROOT)),
+        "required_artifact": AUTHORAL_UNIT_PATH.relative_to(ROOT).as_posix(),
+        "required_source_directory": AUTHORAL_SOURCE_DIR.relative_to(ROOT).as_posix(),
+        "required_builder": AUTHORAL_BUILDER.relative_to(ROOT).as_posix(),
+        "required_validator": AUTHORAL_VALIDATOR.relative_to(ROOT).as_posix(),
         "required_internal_review": "scientific_editorial_authoral_audit_before_any_publication_or_status_change",
     }
     require(next_gate == expected_gate, "next authoring gate is incorrect")
@@ -197,8 +197,8 @@ def validate_package() -> None:
     section = package.get("unit_02_provisional_authoring_authorization")
     expected_section = {
         "status": "authorized_for_controlled_drafting_provisionally",
-        "record": str(AUTH_PATH.relative_to(ROOT)),
-        "document": str(DOC_PATH.relative_to(ROOT)),
+        "record": AUTH_PATH.relative_to(ROOT).as_posix(),
+        "document": DOC_PATH.relative_to(ROOT).as_posix(),
         "validation": "scripts/validate_bioinstrumentation_u2_provisional_authorization.py",
         "authority": "project_owner_continuation_override",
         "authorization_basis_commit": EXPECTED_BASE_COMMIT,

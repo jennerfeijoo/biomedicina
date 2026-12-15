@@ -775,7 +775,7 @@
         unitPage.querySelector(".advanced-theory-section, .advanced-guided-activity")
       );
       if (hasCanonicalMarkup) {
-        const canonicalUnit = await fetchCanonicalUnit(rootUrl, subjectId, unitNumber).catch((error) => {
+        const canonicalUnit = unitPage.dataset.source === "generated" ? null : await fetchCanonicalUnit(rootUrl, subjectId, unitNumber).catch((error) => {
           console.error(error);
           return null;
         });
@@ -850,5 +850,5 @@
   if (unit) target.searchParams.set('unidad',String(Number(unit[1])));
   link.href = target.href;link.textContent = 'Consultar banco y comenzar evaluación →';
   section.append(title,p,link);
-  (document.querySelector('main article') || document.querySelector('main'))?.append(section);
+  (document.querySelector(isUnit ? '.unit-lesson' : '#evaluacion') || document.querySelector('main'))?.append(section);
 })();

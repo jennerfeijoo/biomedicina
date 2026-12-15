@@ -209,9 +209,7 @@ def validate_contract(thermal_hash: str) -> None:
     unit_preparation = package.get("unit_preparation")
     if not isinstance(unit_preparation, dict):
         raise ValueError("pilot package lacks unit_preparation")
-    if unit_preparation.get("practice_implementation") != str(
-        CONTRACT_PATH.relative_to(ROOT)
-    ):
+    if unit_preparation.get("practice_implementation") != CONTRACT_PATH.relative_to(ROOT).as_posix():
         raise ValueError(
             "pilot package does not reference the practice implementation"
         )

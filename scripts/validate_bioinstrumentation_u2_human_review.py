@@ -51,8 +51,8 @@ def validate_protocol() -> None:
     }
     for key, value in expected.items():
         require(protocol.get(key) == value, f"unexpected protocol field: {key}")
-    require(protocol.get("source_unit") == str(UNIT.relative_to(ROOT)), "unit path changed")
-    require(protocol.get("authoral_audit") == str(AUDIT.relative_to(ROOT)), "audit path changed")
+    require(protocol.get("source_unit") == UNIT.relative_to(ROOT).as_posix(), "unit path changed")
+    require(protocol.get("authoral_audit") == AUDIT.relative_to(ROOT).as_posix(), "audit path changed")
 
     cognitive = protocol.get("cognitive_test")
     require(isinstance(cognitive, dict), "cognitive protocol missing")
