@@ -16,6 +16,21 @@ En Windows abre **Iniciar CitoNauta.cmd**. También puedes ejecutar `python app.
 
 Cada clase corresponde a un apartado explicativo. El motor construye cuatro etapas con sus textos y los casos, conceptos y errores de su unidad. La selección de material complementario se basa en palabras compartidas, así que a veces repasa un concepto de otro apartado de la misma unidad. Hay una quinta etapa de simulación en 13 clases seleccionadas. La puntuación registra práctica y carece de valor acreditativo.
 
+## Laboratorio visual con Python
+
+Las 617 unidades tienen un **Laboratorio** al principio de la lección. Cada apartado tiene un botón **Mapa de ideas** que lleva a su columna. Los datos se procesan en el servidor local con la biblioteca estándar de Python.
+
+- **Simular** aparece en 401 unidades. Hay 91 modelos distintos y 450 gráficas asignadas. Usa el primer control para cambiar un parámetro. **Fijar referencia** conserva el valor actual para compararlo con la siguiente curva. **Recorrer** barre el rango automáticamente. Toca la gráfica o usa el segundo control para consultar un punto.
+- **Mapa de ideas** muestra hasta ocho términos del glosario presentes en títulos y párrafos. Cada celda cuenta coincidencias literales de la expresión completa, sin distinguir mayúsculas. Pulsa una celda para ver la definición y el contexto. Una expresión puede estar representada de otra forma en el texto. El recuento no establece relaciones causales ni mide la importancia académica.
+- **Casos** permite recorrer las situaciones, los razonamientos y las conclusiones de 2.069 ejemplos. Las etapas disponibles dependen del material de la unidad.
+- **Python y descargas** y **Reproducir el mapa con Python** permiten guardar un programa autónomo, un SVG o una tabla CSV. Al ejecutar el programa con Python 3.12 en una carpeta escribible, se generan un SVG y un CSV en esa carpeta. Repetirlo con el mismo nombre de salida reemplaza los archivos anteriores. Los programas de los mapas usan los recuentos exportados.
+
+Prueba [las escalas en Biofísica](http://127.0.0.1:8765/ciencias-basicas/biofisica/unidades/unidad-01.html#laboratorio) o [el mapa de Ética](http://127.0.0.1:8765/gestion-etica-comunicacion/etica-responsabilidad-social/unidades/unidad-01.html#laboratorio). En **Mis misiones**, el filtro **Con gráfica Python** abre directamente el laboratorio. El filtro **Con simulador de misión** mantiene las 13 clases con un objetivo puntuable. Las exploraciones son libres y no alteran las puntuaciones.
+
+Los modelos ilustran relaciones matemáticas con datos sintéticos. Sus límites se detallan en **Comprobar mi predicción**. Una misma curva puede utilizarse como ejemplo en varias asignaturas. Las 216 unidades restantes se centran en mapas y casos. Las gráficas no son instrumentos clínicos ni simulaciones validadas para tomar decisiones profesionales.
+
+La correspondencia entre unidades y curvas está en [units.json](local_app/units.json), las preguntas y los parámetros en [plots.json](local_app/plots.json) y las funciones matemáticas en [curves.py](local_app/curves.py). Tras editar los modelos hay que reiniciar el servidor.
+
 ## Estado del catálogo
 
 - 94 asignaturas en cuatro áreas académicas.
@@ -87,9 +102,10 @@ Para comprobar de forma opcional la lectura y los retos en todas las páginas de
 ```bash
 python scripts/check_study_browser.py --channel chrome
 python scripts/check_missions_browser.py
+python scripts/check_laboratory_browser.py
 ```
 
-La primera prueba revisa las lecciones y acepta el Chromium de Playwright si omites `--channel chrome`. La segunda inicia el servidor local con una base temporal, comprueba los 23 puntos del atlas y los simuladores en Chrome y recorre una misión en dos tamaños de pantalla.
+La primera prueba revisa las lecciones y acepta el Chromium de Playwright si omites `--channel chrome`. La segunda inicia el servidor local con una base temporal, comprueba los 23 puntos del atlas y los simuladores en Chrome y recorre una misión en dos tamaños de pantalla. La tercera recorre todas las unidades con la aplicación ya iniciada en el puerto 8765. Acepta los argumentos `--port` y `--width`.
 
 ## Generación y validación
 

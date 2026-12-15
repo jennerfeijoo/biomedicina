@@ -5,6 +5,7 @@ import re
 import sqlite3
 
 from .engine import MODELS, LABELS, build, load_unit
+from .laboratory import UNITS
 
 
 def stage_count(key, number):
@@ -44,7 +45,7 @@ class Progress:
         for key, info in self.catalog.items():
             total = sum(stage_count(key, n) for n in range(1, info["count"] + 1))
             model = next((i for i in range(1, info["count"] + 1) if f"{key}/{i}" in MODELS), None)
-            units.append({**info, "model": model, "total": total, "done": completed.get(key, 0), "started": key in completed})
+            units.append({**info, "plots": len(UNITS[key]), "model": model, "total": total, "done": completed.get(key, 0), "started": key in completed})
         return {"units": units, "last": last}
 
     def unit(self, key):

@@ -83,6 +83,7 @@
         const results = new Map();
         for (const u of units) {
           if (!fold(u.subject+" "+u.title).includes(input)) continue;
+          if (group.value === "graphs" && !u.plots) continue;
           if (group.value === "models" && !u.model) continue;
           if (group.value === "playing" && !(u.started && u.done < u.total)) continue;
           if (group.value === "done" && u.done < u.total) continue;
@@ -103,9 +104,12 @@
           head.append(el("strong","",subject),el("small","",sum("done") + " / " + sum("total") + " etapas"));
           course.append(head);
           for (const u of items) {
-            const row = link("",u.path + (group.value === "models" ? "#mision-"+u.model : "#mision"),"ms-row");
+            const target = group.value === "graphs" ? "#laboratorio" :
+              group.value === "models" ? "#mision-"+u.model : "#mision";
+            const row = link("",u.path + target,"ms-row");
             const label = el("div","",u.title);
             if (u.model) label.append(el("span","ms-tag","Simulador"));
+            if (u.plots) label.append(el("span","ms-tag","Python"));
             row.append(label,el("small","",u.done + " / " + u.total + "  →"));
             course.append(row);
           }

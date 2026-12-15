@@ -11,6 +11,7 @@ import webbrowser
 
 from local_app.engine import ROOT, catalog
 from local_app.progress import Progress
+from local_app.laboratory import download, export_map, parameters, plot, visual_unit
 
 
 PUBLIC = {"assets", "data", "ciencias-basicas", "biologicas-medicas", "ingenieria-biomedica",
@@ -22,12 +23,20 @@ INJECT = """<link rel="stylesheet" href="/assets/css/missions.css">
 """
 
 
+LAB_ASSETS = """<link rel="stylesheet" href="/assets/css/laboratory.css">
+<script src="/assets/js/laboratory.js" defer></script>
+"""
+DOWNLOADS = {"py": "text/x-python", "csv": "text/csv", "svg": "image/svg+xml"}
+
+
 class LocalHandler(BaseHTTPRequestHandler):
-    def respond(self, status, content, mime="application/json; charset=utf-8"):
+    def respond(self, status, content, mime="application/json; charset=utf-8", filename=None):
         if not isinstance(content, bytes):
             content = json.dumps(content, ensure_ascii=False).encode()
         self.send_response(status)
         self.send_header("Content-Type", mime)
+        if filename:
+            self.send_header("Content-Disposition", f'attachment; filename="{filename}"')
         self.send_header("Content-Length", str(len(content)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
@@ -59,6 +68,23 @@ class LocalHandler(BaseHTTPRequestHandler):
                 query = parse_qs(target.query)
                 if path == "/api/mapa":
                     return self.respond(200, state.summary())
+                if path == "/api/laboratorio":
+                    info = state.catalog[query["key"][0]]
+                    return self.respond(200, visual_unit(info["key"], info["path"], info["manual"]))
+                if path == "/api/grafica":
+                    return self.respond(200, plot(*parameters(query)))
+                if path == "/api/mapa-conceptos":
+                    info = state.catalog[query["key"][0]]
+                    fmt = query["format"][0]
+                    mime = DOWNLOADS[fmt]
+                    filename = "mapa_" + info["key"].replace("/", "_") + "." + fmt
+                    return self.respond(200, export_map(info, fmt), mime, filename)
+                if path == "/api/exportar":
+                    name, value, ref = parameters(query)
+                    fmt = query["format"][0]
+                    mime = DOWNLOADS[fmt]
+                    data = download(name, value, ref, fmt)
+                    return self.respond(200, data, mime, f"citonauta_{name}_{value}.{fmt}")
                 if path == "/api/unidad":
                     return self.respond(200, state.unit(query["key"][0]))
                 if path == "/api/mision":
@@ -90,7 +116,10 @@ class LocalHandler(BaseHTTPRequestHandler):
                 return self.fail(404)
         data = file.read_bytes()
         if file.suffix == ".html":
-            data = data.replace(b"</head>", INJECT.encode() + b"</head>", 1)
+            assets = INJECT
+            if file.parent.name == "unidades" and file.stem.startswith("unidad-"):
+                assets += LAB_ASSETS
+            data = data.replace(b"</head>", assets.encode() + b"</head>", 1)
         mime = mimetypes.guess_type(file.name)[0] or "application/octet-stream"
         self.respond(200, data, mime + ("; charset=utf-8" if mime.startswith("text/") else ""))
 
