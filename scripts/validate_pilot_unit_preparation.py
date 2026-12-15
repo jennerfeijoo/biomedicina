@@ -339,11 +339,11 @@ def validate_gates_and_consistency(preparation: dict[str, Any]) -> None:
     unit_preparation = package.get("unit_preparation")
     if not isinstance(unit_preparation, dict):
         raise ValueError("unit_preparation ausente en el paquete")
-    if unit_preparation.get("structured_contract") != str(PREPARATION_PATH.relative_to(ROOT)):
+    if unit_preparation.get("structured_contract") != PREPARATION_PATH.relative_to(ROOT).as_posix():
         raise ValueError("structured_contract incorrecto en el paquete")
     documents = set(require_list(unit_preparation.get("documents"), "package.unit_preparation.documents", 6))
     expected_paths = {
-        str((DOC_DIR / filename).relative_to(ROOT)) for filename in EXPECTED_DOCS
+        (DOC_DIR / filename).relative_to(ROOT).as_posix() for filename in EXPECTED_DOCS
     }
     if documents != expected_paths:
         raise ValueError("los documentos del paquete no coinciden con el readiness de la unidad")

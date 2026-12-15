@@ -69,7 +69,7 @@ def validate_identity(implementation: dict[str, Any]) -> None:
         raise ValueError("course editorial state must remain pending")
     if implementation.get("full_theory_drafting_authorized") is not False:
         raise ValueError("full theory drafting was authorized prematurely")
-    if implementation.get("feedback_bank") != str(FEEDBACK_PATH.relative_to(ROOT)):
+    if implementation.get("feedback_bank") != FEEDBACK_PATH.relative_to(ROOT).as_posix():
         raise ValueError("feedback bank path is not synchronized")
 
 
@@ -247,7 +247,7 @@ def validate_repository_state() -> None:
     assessment = package.get("assessment_implementation")
     if not isinstance(assessment, dict):
         raise ValueError("package assessment implementation is missing")
-    if assessment.get("contract") != str(IMPLEMENTATION_PATH.relative_to(ROOT)):
+    if assessment.get("contract") != IMPLEMENTATION_PATH.relative_to(ROOT).as_posix():
         raise ValueError("package assessment contract path is incorrect")
     if assessment.get("human_review_status") != "pending_human_review":
         raise ValueError("human review must remain pending")

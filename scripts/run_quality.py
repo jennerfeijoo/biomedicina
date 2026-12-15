@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -53,6 +54,8 @@ def public_snapshot() -> dict[str, str]:
 
 
 def main() -> int:
+    # All checks read UTF-8 data and may emit Spanish text, mathematical symbols and paths.
+    os.environ["PYTHONUTF8"] = "1"
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--report-dir', type=Path)
     args = parser.parse_args()
@@ -61,7 +64,7 @@ def main() -> int:
     results = []
     for index, command in enumerate(commands(), 1):
         name = f'{index:03d}-' + Path(command[1]).stem
-        result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True)
+        result = subprocess.run(command, cwd=ROOT, capture_output=True, encoding="utf-8")
         (output / f'{name}.log').write_text(result.stdout + result.stderr, encoding='utf-8')
         results.append({'command': command, 'exit_code': result.returncode})
         label = 'PASS' if result.returncode == 0 else 'FAIL'
@@ -74,7 +77,7 @@ def main() -> int:
     before = public_snapshot()
     for iteration in (1, 2):
         command = [sys.executable, 'scripts/generate_site.py', '--force', '--with-units']
-        result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True)
+        result = subprocess.run(command, cwd=ROOT, capture_output=True, encoding="utf-8")
         (output / f'generation-{iteration}.log').write_text(result.stdout + result.stderr, encoding='utf-8')
         after = public_snapshot()
         changed = sorted(set(before) ^ set(after) | {p for p in before.keys() & after.keys() if before[p] != after[p]})

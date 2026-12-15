@@ -40,9 +40,9 @@ def insert_after(mapping: dict[str, Any], anchor: str, key: str, value: Any) -> 
 def authorization_section() -> dict[str, Any]:
     return {
         "status": "authorized_for_controlled_drafting_provisionally",
-        "record": str(AUTH_PATH.relative_to(ROOT)),
-        "document": str(DOC_PATH.relative_to(ROOT)),
-        "validation": str(VALIDATOR_PATH.relative_to(ROOT)),
+        "record": AUTH_PATH.relative_to(ROOT).as_posix(),
+        "document": DOC_PATH.relative_to(ROOT).as_posix(),
+        "validation": VALIDATOR_PATH.relative_to(ROOT).as_posix(),
         "authority": "project_owner_continuation_override",
         "authorization_basis_commit": BASIS_COMMIT,
         "operational_issue": 161,

@@ -202,7 +202,7 @@ def validate_assessment_practice_and_sources(unit: dict[str, Any]) -> None:
     human_ids = {row.get("id") for row in contract.get("human_scored_assessments", []) if isinstance(row, dict)}
     require(machine_ids == {"U2-A2", "U2-A3", "U2-A4"} and human_ids == {"U2-A1", "U2-A5"}, "assessment contract changed")
     recovery = unit.get("feedback_and_recovery")
-    require(isinstance(recovery, dict) and recovery.get("misconception_bank") == str(FEEDBACK.relative_to(ROOT)), "recovery contract invalid")
+    require(isinstance(recovery, dict) and recovery.get("misconception_bank") == FEEDBACK.relative_to(ROOT).as_posix(), "recovery contract invalid")
     require(set(recovery.get("release_policy", {})) == {"attempt_1", "attempt_2", "attempt_3_plus"}, "feedback release incomplete")
     require(len(recovery.get("prohibited", [])) >= 5, "answer leakage controls incomplete")
 
@@ -231,13 +231,13 @@ def validate_assessment_practice_and_sources(unit: dict[str, Any]) -> None:
 
 def validate_state_and_limits(unit: dict[str, Any]) -> None:
     expected_trace = {
-        "preparation_contract": str(PREPARATION.relative_to(ROOT)),
-        "blocker_resolution": str(BLOCKERS.relative_to(ROOT)),
-        "practice_contract": str(PRACTICES.relative_to(ROOT)),
-        "assessment_contract": str(ASSESSMENTS.relative_to(ROOT)),
-        "feedback_bank": str(FEEDBACK.relative_to(ROOT)),
-        "scientific_editorial_audit": str(AUDIT.relative_to(ROOT)),
-        "provisional_authorization": str(AUTHORIZATION.relative_to(ROOT)),
+        "preparation_contract": PREPARATION.relative_to(ROOT).as_posix(),
+        "blocker_resolution": BLOCKERS.relative_to(ROOT).as_posix(),
+        "practice_contract": PRACTICES.relative_to(ROOT).as_posix(),
+        "assessment_contract": ASSESSMENTS.relative_to(ROOT).as_posix(),
+        "feedback_bank": FEEDBACK.relative_to(ROOT).as_posix(),
+        "scientific_editorial_audit": AUDIT.relative_to(ROOT).as_posix(),
+        "provisional_authorization": AUTHORIZATION.relative_to(ROOT).as_posix(),
     }
     require(unit.get("authoring_traceability") == expected_trace, "traceability paths changed")
     review = unit.get("review_state", {})
@@ -261,8 +261,8 @@ def validate_state_and_limits(unit: dict[str, Any]) -> None:
     require(package.get("unit_02_authoral_unit_workstream") == "unit_02_authoral_draft_review", "package workstream missing")
     section = package.get("unit_02_authoral_unit", {})
     require(section.get("status") == "authored_internal_review_pending_external_verification", "package authoral status invalid")
-    require(section.get("source_dir") == str(DEFAULT_SOURCE.relative_to(ROOT)), "package source path invalid")
-    require(section.get("canonical_unit") == str(DEFAULT_OUTPUT.relative_to(ROOT)), "package canonical path invalid")
+    require(section.get("source_dir") == DEFAULT_SOURCE.relative_to(ROOT).as_posix(), "package source path invalid")
+    require(section.get("canonical_unit") == DEFAULT_OUTPUT.relative_to(ROOT).as_posix(), "package canonical path invalid")
     require(section.get("theory_section_count") == 6 and section.get("minimum_theory_words") == 2200, "package theory metrics invalid")
     require(section.get("glossary_term_count") == 20 and section.get("worked_example_count") == 3 and section.get("source_count") == 12, "package metrics invalid")
     require(section.get("public_release_authorized") is False and section.get("unit_developed") is False and section.get("course_state") == "pending", "package promoted unit")

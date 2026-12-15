@@ -144,7 +144,7 @@ def validate_repository_state(auth: dict[str, Any]) -> None:
         raise ValueError("package authorization section is missing")
     expected_package = {
         "status": "authorized_for_controlled_drafting_provisionally",
-        "record": str(AUTH_PATH.relative_to(ROOT)),
+        "record": AUTH_PATH.relative_to(ROOT).as_posix(),
         "authority": "project_owner_override",
         "assistant_review_accepted_provisionally": True,
         "controlled_authoring_authorized": True,

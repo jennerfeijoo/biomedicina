@@ -168,8 +168,8 @@ def validate_scientific_corrections(contract: dict[str, Any]) -> None:
     audit_state = contract.get("internal_scientific_editorial_audit")
     require(isinstance(audit_state, dict), "assessment contract lacks audit state")
     require(audit_state.get("status") == "passed_with_corrections_applied", "assessment audit status is incorrect")
-    require(audit_state.get("record") == str(AUDIT_PATH.relative_to(ROOT)), "assessment audit record path is incorrect")
-    require(audit_state.get("report") == str(REPORT_PATH.relative_to(ROOT)), "assessment audit report path is incorrect")
+    require(audit_state.get("record") == AUDIT_PATH.relative_to(ROOT).as_posix(), "assessment audit record path is incorrect")
+    require(audit_state.get("report") == REPORT_PATH.relative_to(ROOT).as_posix(), "assessment audit report path is incorrect")
     require(audit_state.get("full_theory_drafting_authorized") is False, "assessment audit authorizes theory")
     require(audit_state.get("public_release_authorized") is False, "assessment audit authorizes publication")
 

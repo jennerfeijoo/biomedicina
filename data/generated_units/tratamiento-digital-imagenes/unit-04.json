@@ -6,346 +6,332 @@
   "slug": "procesamiento-frecuencial",
   "title": "Procesamiento frecuencial",
   "status": "review",
-  "purpose": "Integrar Fourier 2D, filtros, artefactos periódicos para resolver un caso de separación de componentes y restauración con evidencia, controles, incertidumbre y comunicación proporcional.",
+  "purpose": "Localizar periodicidades en un espectro bidimensional y diseñar una prueba de filtrado que permita detectar pérdidas de estructura.",
   "learning_objectives": [
-    "Definir Fourier 2D, filtros y artefactos periódicos mediante entidades, relaciones y condiciones.",
-    "Construir un modelo que conecte Fourier 2D con filtros y delimite el papel de artefactos periódicos.",
-    "Seleccionar datos originales, metadatos DICOM, fantomas o referencias, métricas, anotaciones y evaluación externa de acuerdo con la pregunta.",
-    "Diseñar controles pertinentes a partir de fantoma o imagen sintética, repetición, anotador alternativo, perturbación conocida y conjunto externo.",
-    "Resolver y comunicar un caso sobre separación de componentes y restauración con incertidumbre y límites.",
-    "Transferir el método de Procesamiento frecuencial a un escenario nuevo y justificar qué debe revalidarse."
+    "Convertir índices de Fourier a frecuencias espaciales.",
+    "Interpretar módulo, fase y simetría.",
+    "Reconocer fuga y efectos de ventana.",
+    "Comprobar el resultado de una máscara frecuencial.",
+    "Localizar periodicidades en un espectro bidimensional y diseñar una prueba de filtrado que permita detectar pérdidas de estructura."
   ],
   "theory_sections": [
     {
-      "heading": "Modelo conceptual de Procesamiento frecuencial",
+      "heading": "Convertir índices de Fourier a frecuencias espaciales",
       "paragraphs": [
-        "La unidad «Procesamiento frecuencial» sitúa Fourier 2D, filtros y artefactos periódicos dentro de una cadena de formación, reconstrucción, procesamiento y cuantificación de imagen. El objetivo no es memorizar tres etiquetas, sino construir un modelo que identifique entidades, escalas, entradas, transformaciones y salidas. Cada afirmación debe conservar el contexto de Tratamiento Digital de Imágenes, porque cambiar la unidad de observación o el uso previsto puede cambiar por completo la interpretación.",
-        "El primer núcleo de «Procesamiento frecuencial» en Tratamiento Digital de Imágenes, «Fourier 2D», se entiende así: Concepto de la unidad que debe definirse mediante entidades observables, relaciones, condiciones y límites dentro de una cadena de formación, reconstrucción, procesamiento y cuantificación de imagen; su uso exige indicar qué evidencia lo distingue de alternativas. Para aplicarlo con rigor se debe indicar qué se observa directamente, qué se calcula y qué se infiere. Esta separación evita presentar una representación, una señal o una categoría como si fuera el fenómeno completo y permite localizar en qué paso aparece cada supuesto.",
-        "El segundo núcleo de «Procesamiento frecuencial», «filtros», aporta otra dimensión al problema de Tratamiento Digital de Imágenes: Sistemas que atenúan, preservan o modifican componentes de una señal según una respuesta especificada. Su relación con Fourier 2D debe formularse con una dirección explícita y una condición de validez. Una relación plausible no basta; es necesario especificar qué comparación, perturbación, medición o derivación permitiría apoyarla y qué resultado la debilitaría.",
-        "El tercer núcleo de «Procesamiento frecuencial» en Tratamiento Digital de Imágenes, «artefactos periódicos», completa la unidad: Concepto de la unidad que debe definirse mediante entidades observables, relaciones, condiciones y límites dentro de una cadena de formación, reconstrucción, procesamiento y cuantificación de imagen; su uso exige indicar qué evidencia lo distingue de alternativas. Integrar los tres núcleos exige reconocer fronteras. El modelo debe declarar qué deja fuera, qué escalas no conecta todavía y qué variables podrían confundir la conclusión. Esa frontera convierte la explicación en una herramienta revisable y no en una narración cerrada."
+        "En una fila de N muestras separadas por Δ, la transformada discreta compara la señal con ondas que completan un número entero de ciclos en NΔ. La separación espectral es 1/(NΔ). En dos dimensiones se aplica este razonamiento a filas y columnas por separado. Una onda que cambia al avanzar horizontalmente forma franjas verticales. Su vector de frecuencia apunta en la dirección del cambio y es perpendicular a las franjas.",
+        "Frecuencia espacial. Ciclos por unidad de distancia recorrida. Bin espectral. Celda de frecuencia de la transformada discreta. Componente continua. Coeficiente correspondiente a frecuencia cero en los dos ejes.",
+        "¿Qué separación espectral producen 100 columnas espaciadas 0,2 mm? 0,05 ciclos/mm. El periodo espacial implícito de la fila abarca 20 mm. ¿Qué unidades tiene el índice de una celda antes de calibrarlo? Es un entero sin dimensión. Contar ciclos en el campo no aporta la longitud física de ese campo.",
+        "¿Qué falla en la afirmación «El ancho periódico equivale a la distancia entre centros extremos»? Incluye un paso adicional para volver a la primera muestra del siguiente periodo.",
+        "Caso de estudio. Un patrón varía cuatro ciclos a lo largo de 80 columnas de 0,5 mm. Calcula frecuencia y periodo. El ancho periódico es 40 mm. Cuatro ciclos dan 0,1 ciclos/mm y una repetición cada 10 mm. Se supone que las columnas son uniformes y los cuatro ciclos completos."
       ],
       "key_points": [
-        "Distinguir observación, cálculo e inferencia en Procesamiento frecuencial.",
-        "Relacionar Fourier 2D, filtros y artefactos periódicos mediante condiciones explícitas.",
-        "Declarar escala, unidad de observación y uso previsto antes del método.",
-        "Tratar supuestos y límites como parte del resultado, no como una nota final."
-      ]
-    },
-    {
-      "heading": "Método, evidencia y controles",
-      "paragraphs": [
-        "Para «Procesamiento frecuencial» dentro de Tratamiento Digital de Imágenes, el flujo recomendado es definir tarea de imagen → auditar adquisición → procesar sin fuga → cuantificar → comparar referencia → analizar generalización. La secuencia obliga a definir el problema antes de elegir una herramienta y a verificar el resultado antes de interpretarlo. En cada transición deben registrarse entradas, unidades, parámetros, versiones y criterios de aceptación, de modo que otra persona pueda reconstruir por qué se tomó cada decisión.",
-        "En esta unidad de Tratamiento Digital de Imágenes, la evidencia pertinente incluye datos originales, metadatos DICOM, fantomas o referencias, métricas, anotaciones y evaluación externa. No toda fuente responde a la misma pregunta: una definición establece significado, un conjunto de datos permite estimar patrones y una guía puede fijar requisitos de reporte. Por ello, cada afirmación sobre Fourier 2D o filtros debe vincularse al tipo de evidencia capaz de sostenerla y a una referencia localizable.",
-        "Para evaluar «Procesamiento frecuencial», los controles mínimos son fantoma o imagen sintética, repetición, anotador alternativo, perturbación conocida y conjunto externo. Un control no se añade para decorar el protocolo: debe discriminar entre la explicación principal y al menos una alternativa. Antes de observar el resultado se define qué patrón se espera en cada condición, qué desviación obliga a revisar el procedimiento y qué dato negativo sigue siendo informativo.",
-        "En Tratamiento Digital de Imágenes, la incertidumbre de «Procesamiento frecuencial» puede aparecer en muestreo, medición, parámetros, procesamiento y elección del modelo. Se informará con intervalos, análisis de sensibilidad, escenarios o justificación cualitativa, según corresponda. La conclusión debe cambiar si una perturbación plausible cambia el resultado; ocultar esa dependencia produciría una seguridad que la evidencia no ofrece."
-      ],
-      "key_points": [
-        "Elegir evidencia de acuerdo con el tipo de afirmación.",
-        "Predefinir controles y resultados esperados antes de inspeccionar la salida.",
-        "Conservar procedencia, parámetros y decisiones intermedias.",
-        "Propagar incertidumbre hasta la conclusión y la recomendación."
-      ]
-    },
-    {
-      "heading": "Aplicación razonada: separación de componentes y restauración",
-      "paragraphs": [
-        "En la unidad «Procesamiento frecuencial» de Tratamiento Digital de Imágenes, el caso conductor es separación de componentes y restauración. El equipo recibe un escenario simulado o datos abiertos y debe transformar una necesidad amplia en una pregunta verificable. Primero define la población, muestra, sistema u objeto; después fija el resultado admisible y los criterios que diferencian descripción, predicción, explicación y decisión.",
-        "La resolución específica de «Procesamiento frecuencial» conecta Fourier 2D con filtros y utiliza artefactos periódicos como condición o mecanismo que puede modificar la salida. Se construye una tabla de trazabilidad con pregunta, dato o premisa, transformación, control, resultado y límite. Si falta un eslabón, la respuesta no se rellena con intuición: se registra como evidencia pendiente y se propone una prueba discriminante.",
-        "Para el caso «separación de componentes y restauración» en Tratamiento Digital de Imágenes, una relación cuantitativa útil para practicar el razonamiento es la ecuación mostrada en esta sección. No debe aplicarse de forma automática: primero se comprueban definiciones, unidades, rango y supuestos; luego se calcula un caso nominal y un caso límite. La interpretación debe explicar qué representa el número y qué aspectos del caso permanecen fuera del modelo.",
-        "El cierre de «Procesamiento frecuencial» compara la explicación principal con una alternativa razonable. Se pregunta qué observación sería compatible con ambas, qué resultado favorecería una y qué sesgo podría producir una diferencia aparente. La recomendación final se restringe al escenario de separación de componentes y restauración y formula el siguiente dato necesario, en lugar de extenderse a pacientes, productos o políticas no evaluados."
+        "Frecuencia espacial — Ciclos por unidad de distancia recorrida.",
+        "Bin espectral — Celda de frecuencia de la transformada discreta.",
+        "Componente continua — Coeficiente correspondiente a frecuencia cero en los dos ejes."
       ],
       "equations": [
         {
-          "latex": "CNR=\\frac{|\\mu_1-\\mu_2|}{\\sigma_n}",
-          "meaning": "Contraste respecto al ruido entre dos regiones; las regiones y el estimador de ruido deben predefinirse.",
-          "variables": {
-            "\\mu": "media regional",
-            "\\sigma_n": "desviación del ruido"
-          }
+          "latex": "f_x=\\frac{k_x}{N_x\\,\\Delta x}",
+          "description": "Usa el índice de frecuencia con signo respecto al origen. Con N columnas de paso horizontal en mm, la frecuencia se expresa en ciclos/mm."
         }
-      ],
-      "key_points": [
-        "Delimitar el caso de separación de componentes y restauración antes de calcular o clasificar.",
-        "Mantener una cadena trazable entre pregunta, evidencia, método y conclusión.",
-        "Comprobar unidades, rango, supuestos y casos límite de cada ecuación.",
-        "Comparar al menos una explicación alternativa y una prueba discriminante."
       ]
     },
     {
-      "heading": "Calidad, transferencia y comunicación",
+      "heading": "Interpretar módulo, fase y simetría",
       "paragraphs": [
-        "La reproducibilidad de «Procesamiento frecuencial» en Tratamiento Digital de Imágenes requiere datos o premisas accesibles, diccionario de variables, código o procedimiento, versiones, semillas cuando existan, criterios previos y registro de cambios. Repetir el mismo resultado en el mismo archivo es solo el inicio; también debe evaluarse si una persona independiente comprende el flujo y obtiene una conclusión compatible.",
-        "La principal cautela disciplinar al transferir «Procesamiento frecuencial» es esta: una imagen visualmente convincente o una métrica global alta no demuestra validez clínica ni robustez fuera de distribución. Por ello, la entrega de Tratamiento Digital de Imágenes separa desempeño técnico, validez científica, utilidad para el uso y consecuencias éticas o regulatorias. Cuando una de esas capas no fue evaluada, se marca explícitamente como pendiente y no se sustituye por una frase de confianza general.",
-        "La comunicación divulgativa de «Procesamiento frecuencial» conserva el mecanismo central sin sobrecargar de jerga. Una explicación breve de Fourier 2D, filtros y artefactos periódicos debe incluir una idea principal, una comparación concreta y una limitación. La versión académica añade método, magnitud, incertidumbre y fuentes; ambas versiones deben ser coherentes y permitir distinguir evidencia de opinión en Tratamiento Digital de Imágenes.",
-        "El producto de dominio será un pipeline de imagen reproducible con informe cuantitativo sobre separación de componentes y restauración. Se considera sólido cuando una persona puede auditar sus fuentes, reconstruir el método, detectar sus límites y decidir qué prueba continúa. La unidad se integra en Tratamiento Digital de Imágenes como un componente que deberá reutilizarse y revisarse en el proyecto final del curso."
+        "Con la convención directa sin normalizar, el coeficiente del origen suma todas las intensidades. Los restantes coeficientes pueden ser complejos. Su módulo mide amplitud en esa base y su argumento expresa fase. Desplazar circularmente una imagen cambia fases y deja módulos invariantes. En datos reales aparecen parejas conjugadas en posiciones opuestas, salvo celdas que coinciden con su propio opuesto, como el origen.",
+        "Fase. Ángulo de un coeficiente complejo distinto de cero. Conjugado. Número que conserva la parte real e invierte la imaginaria. Centrado espectral. Permutación que coloca la frecuencia cero en el centro.",
+        "¿Qué media corresponde a una componente continua de 240 en una matriz 4 × 5 sin normalizar? Doce. Se divide la suma por los veinte elementos. ¿Cambia la resolución espacial al aplicar fftshift? Permanece igual. Se reordenan coeficientes sin incorporar mediciones.",
+        "¿Qué falla en la afirmación «El espectro de magnitud basta para reconstruir posiciones»? Dos copias desplazadas circularmente pueden tener el mismo módulo.",
+        "Caso de estudio. Una fila real de longitud 16 tiene en el índice 3 el valor 2 + 5i. ¿Qué se espera en el índice opuesto sin centrar? El opuesto es 16 − 3 = 13. Por simetría se obtiene 2 − 5i. Una señal de entrada compleja arbitraria carece de esta garantía."
       ],
       "key_points": [
-        "Diferenciar repetibilidad, reproducibilidad, validez y utilidad.",
-        "Separar desempeño técnico de afirmaciones clínicas o regulatorias.",
-        "Adaptar el lenguaje sin perder magnitud, incertidumbre ni límite.",
-        "Entregar un pipeline de imagen reproducible con informe cuantitativo que pueda ser auditado y corregido."
+        "Fase — Ángulo de un coeficiente complejo distinto de cero.",
+        "Conjugado — Número que conserva la parte real e invierte la imaginaria.",
+        "Centrado espectral — Permutación que coloca la frecuencia cero en el centro."
+      ]
+    },
+    {
+      "heading": "Reconocer fuga y efectos de ventana",
+      "paragraphs": [
+        "La transformada trata los extremos como vecinos en una extensión periódica. Cuando la última columna y la primera difieren mucho aparece un salto en esa unión. La energía de una onda que completa cuatro ciclos y medio se reparte entre varias celdas. Una ventana suave reduce el peso de los extremos y suele disminuir lóbulos laterales a costa de ensanchar el máximo central.",
+        "Fuga espectral. Dispersión de una componente entre varias celdas observadas. Ventana de Hann. Ponderación de coseno elevado que atenúa los extremos. Relleno con ceros. Adición de muestras nulas antes de transformar.",
+        "¿Dónde pierde influencia una estructura al aplicar una ventana de Hann bidimensional centrada? Cerca del borde. La ponderación local decrece hacia los extremos. ¿Puede una línea brillante recta producir un espectro extendido? Sí. Localizar una transición abrupta requiere combinar muchas frecuencias.",
+        "¿Qué falla en la afirmación «Poner cuatro veces más puntos separa siempre dos ondas cercanas»? Distingue densidad de representación y capacidad de resolución del registro original.",
+        "Caso de estudio. Una fila de 64 muestras a 1 mm se amplía con ceros hasta 256. ¿Qué cambia en la malla de frecuencias? El paso baja de 1/64 a 1/256 ciclos/mm. Se muestrea con más densidad la transformada de la misma observación. La región medida sigue cubriendo solo 64 muestras."
+      ],
+      "key_points": [
+        "Fuga espectral — Dispersión de una componente entre varias celdas observadas.",
+        "Ventana de Hann — Ponderación de coseno elevado que atenúa los extremos.",
+        "Relleno con ceros — Adición de muestras nulas antes de transformar."
+      ]
+    },
+    {
+      "heading": "Comprobar el resultado de una máscara frecuencial",
+      "paragraphs": [
+        "Multiplicar el espectro por una máscara real y simétrica permite atenuar pares de frecuencias sin romper la simetría conjugada. Si se trabaja con el centro trasladado, se deshace esa permutación antes de la inversa. Una transición brusca de la máscara puede provocar ondulaciones en el dominio espacial. Compara el residuo y un perfil transversal con una versión de transición gradual y con el original.",
+        "Muesca. Banda estrecha de rechazo alrededor de una frecuencia. Paso bajo. Filtro que atenúa frecuencias alejadas del origen. Ondulación. Oscilación artificial en la respuesta cerca de un borde.",
+        "¿Qué hace una máscara con valor cero solo en la componente continua? Resta la media de toda la imagen. La base asociada al origen tiene valor constante. ¿Por qué inspeccionar la parte imaginaria tras invertir un espectro filtrado de datos reales? Permite detectar asimetrías de la operación. Un residuo grande respecto a la escala de la señal sugiere revisar la máscara.",
+        "¿Qué falla en la afirmación «Suprimir un pico solo modifica los píxeles donde se ve la raya»? Cada onda de Fourier se extiende por todo el campo.",
+        "Caso de estudio. Se atenúan dos picos conjugados de módulo 40 mediante pesos de 0,25. ¿Qué amplitud queda en cada celda y qué fracción de energía conserva el par? El módulo queda en 10. La energía proporcional al módulo al cuadrado conserva 1/16 del valor inicial del par. La proporción se refiere a esas dos celdas y no al espectro completo."
+      ],
+      "key_points": [
+        "Muesca — Banda estrecha de rechazo alrededor de una frecuencia.",
+        "Paso bajo — Filtro que atenúa frecuencias alejadas del origen.",
+        "Ondulación — Oscilación artificial en la respuesta cerca de un borde."
       ]
     }
   ],
   "glossary": [
     {
-      "term": "Fourier 2D",
-      "definition": "Concepto de la unidad que debe definirse mediante entidades observables, relaciones, condiciones y límites dentro de una cadena de formación, reconstrucción, procesamiento y cuantificación de imagen; su uso exige indicar qué evidencia lo distingue de alternativas."
+      "term": "Frecuencia espacial",
+      "definition": "Ciclos por unidad de distancia recorrida."
     },
     {
-      "term": "filtros",
-      "definition": "Sistemas que atenúan, preservan o modifican componentes de una señal según una respuesta especificada."
+      "term": "Bin espectral",
+      "definition": "Celda de frecuencia de la transformada discreta."
     },
     {
-      "term": "artefactos periódicos",
-      "definition": "Concepto de la unidad que debe definirse mediante entidades observables, relaciones, condiciones y límites dentro de una cadena de formación, reconstrucción, procesamiento y cuantificación de imagen; su uso exige indicar qué evidencia lo distingue de alternativas."
+      "term": "Componente continua",
+      "definition": "Coeficiente correspondiente a frecuencia cero en los dos ejes."
     },
     {
-      "term": "Procesamiento frecuencial",
-      "definition": "Dominio de estudio que integra Fourier 2D, filtros, artefactos periódicos para resolver un problema delimitado y verificable."
+      "term": "Fase",
+      "definition": "Ángulo de un coeficiente complejo distinto de cero."
     },
     {
-      "term": "Caso de aplicación",
-      "definition": "Escenario de separación de componentes y restauración usado para transferir conceptos sin afirmar validez fuera de las condiciones descritas."
+      "term": "Conjugado",
+      "definition": "Número que conserva la parte real e invierte la imaginaria."
     },
     {
-      "term": "Unidad de observación",
-      "definition": "Entidad sobre la que se registra una medición o atributo y cuya independencia o jerarquía debe declararse."
+      "term": "Centrado espectral",
+      "definition": "Permutación que coloca la frecuencia cero en el centro."
     },
     {
-      "term": "Evidencia",
-      "definition": "Datos originales, metadatos dicom, fantomas o referencias, métricas, anotaciones y evaluación externa, seleccionada de acuerdo con la afirmación que se pretende sostener."
+      "term": "Fuga espectral",
+      "definition": "Dispersión de una componente entre varias celdas observadas."
     },
     {
-      "term": "Control",
-      "definition": "Fantoma o imagen sintética, repetición, anotador alternativo, perturbación conocida y conjunto externo, utilizado para distinguir explicaciones o detectar fallos del procedimiento."
+      "term": "Ventana de Hann",
+      "definition": "Ponderación de coseno elevado que atenúa los extremos."
     },
     {
-      "term": "Incertidumbre",
-      "definition": "Conocimiento incompleto sobre una medición, parámetro, modelo o decisión que debe estimarse o describirse y propagarse."
+      "term": "Relleno con ceros",
+      "definition": "Adición de muestras nulas antes de transformar."
     },
     {
-      "term": "Validez",
-      "definition": "Grado en que el método y la evidencia permiten sostener la interpretación para el uso, la población y las condiciones definidas."
+      "term": "Muesca",
+      "definition": "Banda estrecha de rechazo alrededor de una frecuencia."
     },
     {
-      "term": "Reproducibilidad",
-      "definition": "Capacidad de reconstruir un resultado con datos o premisas, procedimiento, parámetros, versiones y criterios suficientes."
+      "term": "Paso bajo",
+      "definition": "Filtro que atenúa frecuencias alejadas del origen."
     },
     {
-      "term": "Transferencia",
-      "definition": "Aplicación razonada de un principio a un contexto nuevo después de comprobar qué supuestos se mantienen y cuáles cambian."
+      "term": "Ondulación",
+      "definition": "Oscilación artificial en la respuesta cerca de un borde."
     }
   ],
   "worked_examples": [
     {
-      "title": "Del problema amplio a una evidencia verificable en Procesamiento frecuencial",
-      "scenario": "Un equipo propone estudiar separación de componentes y restauración, pero su pregunta mezcla Fourier 2D, filtros y artefactos periódicos sin definir unidades, referencias ni resultado admisible.",
-      "reasoning_steps": [
-        "Separar necesidad, pregunta científica, decisión y producto esperado.",
-        "Definir la unidad de observación y el papel específico de Fourier 2D, filtros y artefactos periódicos.",
-        "Seleccionar datos originales, metadatos DICOM, fantomas o referencias, métricas, anotaciones y evaluación externa y registrar procedencia y condiciones.",
-        "Predefinir fantoma o imagen sintética, repetición, anotador alternativo, perturbación conocida y conjunto externo y el patrón esperado en cada control.",
-        "Redactar una conclusión limitada y el dato que permitiría revisarla."
-      ],
-      "interpretation": "El resultado defendible es un pipeline de imagen reproducible con informe cuantitativo trazable; la claridad del modelo precede a cualquier cálculo, clasificación o recomendación.",
+      "title": "Convertir índices de Fourier a frecuencias espaciales",
+      "scenario": "Un patrón varía cuatro ciclos a lo largo de 80 columnas de 0,5 mm. Calcula frecuencia y periodo.",
+      "answer": "El ancho periódico es 40 mm. Cuatro ciclos dan 0,1 ciclos/mm y una repetición cada 10 mm.",
       "limitations": [
-        "El caso simulado no demuestra desempeño en un entorno real.",
-        "La conclusión depende de las definiciones y controles declarados.",
-        "Una imagen visualmente convincente o una métrica global alta no demuestra validez clínica ni robustez fuera de distribución."
+        "Se supone que las columnas son uniformes y los cuatro ciclos completos."
       ]
     },
     {
-      "title": "Análisis de sensibilidad y explicación alternativa",
-      "scenario": "El análisis inicial parece apoyar una relación entre Fourier 2D y filtros en el caso de separación de componentes y restauración; una condición vinculada con artefactos periódicos podría producir el mismo patrón.",
-      "reasoning_steps": [
-        "Escribir por separado el resultado observado y la explicación propuesta.",
-        "Representar artefactos periódicos como condición, covariable, perturbación o fuente de sesgo según el diseño.",
-        "Cambiar una suposición o parámetro plausible y recalcular o reargumentar la conclusión.",
-        "Comparar el patrón esperado bajo la explicación principal y bajo la alternativa.",
-        "Clasificar la conclusión como descriptiva, asociativa, predictiva, causal o de decisión."
-      ],
-      "interpretation": "Una conclusión robusta no es la que permanece idéntica ante cualquier cambio, sino la que muestra con transparencia de qué supuestos depende y qué evidencia la refutaría.",
+      "title": "Interpretar módulo, fase y simetría",
+      "scenario": "Una fila real de longitud 16 tiene en el índice 3 el valor 2 + 5i. ¿Qué se espera en el índice opuesto sin centrar?",
+      "answer": "El opuesto es 16 − 3 = 13. Por simetría se obtiene 2 − 5i.",
       "limitations": [
-        "El análisis de sensibilidad solo cubre las perturbaciones evaluadas.",
-        "Una alternativa no descartada reduce la fuerza de la inferencia.",
-        "La transferibilidad necesita evaluación independiente."
+        "Una señal de entrada compleja arbitraria carece de esta garantía."
+      ]
+    },
+    {
+      "title": "Reconocer fuga y efectos de ventana",
+      "scenario": "Una fila de 64 muestras a 1 mm se amplía con ceros hasta 256. ¿Qué cambia en la malla de frecuencias?",
+      "answer": "El paso baja de 1/64 a 1/256 ciclos/mm. Se muestrea con más densidad la transformada de la misma observación.",
+      "limitations": [
+        "La región medida sigue cubriendo solo 64 muestras."
+      ]
+    },
+    {
+      "title": "Comprobar el resultado de una máscara frecuencial",
+      "scenario": "Se atenúan dos picos conjugados de módulo 40 mediante pesos de 0,25. ¿Qué amplitud queda en cada celda y qué fracción de energía conserva el par?",
+      "answer": "El módulo queda en 10. La energía proporcional al módulo al cuadrado conserva 1/16 del valor inicial del par.",
+      "limitations": [
+        "La proporción se refiere a esas dos celdas y no al espectro completo."
       ]
     }
   ],
   "guided_activities": [
     {
-      "title": "Pausa de recuperación y explicación",
+      "title": "Práctica de transferencia · Procesamiento frecuencial",
       "instructions": [
-        "Responde sin consultar el texto y después corrige con un color distinto.",
-        "Dibuja las relaciones antes de escribir una definición extensa.",
-        "Marca cada elemento como observado, calculado, inferido o pendiente.",
-        "Explica la unidad a una audiencia no especialista en menos de 150 palabras."
+        "Resuelve la situación antes de consultar los criterios. Separa los datos explícitos de los supuestos que necesites.",
+        "Contrasta tu respuesta con una segunda explicación y busca un dato que permita distinguirlas."
       ],
       "problems": [
-        "Define Fourier 2D mediante entidad, relación, condición y ejemplo.",
-        "Explica cómo filtros modifica o complementa a Fourier 2D.",
-        "Propón una prueba que distinga el papel de artefactos periódicos de una explicación alternativa.",
-        "Redacta la afirmación central, la evidencia y la limitación con lenguaje preciso y comprensible."
+        "En una malla de 120 columnas a 0,25 mm hay franjas verticales cada 3 mm. ¿Dónde buscarías el par de picos de una onda cosenoidal en un espectro centrado?",
+        "Un compañero propone esta regla para casos semejantes. ¿Cómo la corregirías? «Todo pico fuera del origen representa interferencia.»"
       ],
       "deliverables": [
-        "Mapa conceptual corregido.",
-        "Explicación breve con una limitación explícita."
+        "Una solución explicada y una corrección de la regla con un contraejemplo."
       ],
       "checking_criteria": [
-        "Las relaciones tienen dirección.",
-        "No se confunde evidencia con interpretación.",
-        "La explicación conserva el mecanismo central."
+        "Solución orientativa: Sobre el eje horizontal a diez celdas a cada lado del origen.",
+        "Caben diez periodos en 30 mm. Comprueba el residuo tras atenuar ese par, pues un patrón del objeto con el mismo periodo también perdería contraste.",
+        "Contrasta su dirección y frecuencia con patrones conocidos del objeto antes de suprimir componentes."
       ]
     },
     {
-      "title": "Taller de evidencia: separación de componentes y restauración",
+      "title": "Discusión de los cuatro casos",
       "instructions": [
-        "Usa exclusivamente datos abiertos, literatura localizable o un escenario sintético sin datos personales.",
-        "Predefine pregunta, unidad de observación, variables, controles y criterio de aceptación.",
-        "Sigue el flujo definir tarea de imagen → auditar adquisición → procesar sin fuga → cuantificar → comparar referencia → analizar generalización.",
-        "Conserva cálculos, decisiones, resultados negativos y cambios de versión.",
-        "Compara el resultado con un baseline o una explicación alternativa."
+        "Revisa cada caso resuelto y delimita cuándo sería defendible su conclusión."
       ],
       "problems": [
-        "Construye una tabla de trazabilidad para Fourier 2D, filtros y artefactos periódicos.",
-        "Selecciona entre datos originales, metadatos DICOM, fantomas o referencias, métricas, anotaciones y evaluación externa y justifica qué afirmación sostiene cada fuente.",
-        "Diseña al menos dos controles a partir de: fantoma o imagen sintética, repetición, anotador alternativo, perturbación conocida y conjunto externo.",
-        "Ejecuta un caso nominal y un caso límite con unidades o criterios explícitos.",
-        "Realiza un análisis de sensibilidad sobre una decisión, parámetro o supuesto.",
-        "Redacta por separado resultado, interpretación, incertidumbre y siguiente prueba."
-      ],
-      "deliverables": [
-        "Pipeline de imagen reproducible con informe cuantitativo.",
-        "Datos o premisas y procedimiento reproducible.",
-        "Registro de controles y discrepancias."
+        "Caso 1. Evalúa esta afirmación y justifica tu corrección. «El ancho periódico equivale a la distancia entre centros extremos.»",
+        "Caso 2. Evalúa esta afirmación y justifica tu corrección. «El espectro de magnitud basta para reconstruir posiciones.»",
+        "Caso 3. Evalúa esta afirmación y justifica tu corrección. «Poner cuatro veces más puntos separa siempre dos ondas cercanas.»",
+        "Caso 4. Evalúa esta afirmación y justifica tu corrección. «Suprimir un pico solo modifica los píxeles donde se ve la raya.»"
       ],
       "checking_criteria": [
-        "Trazabilidad completa.",
-        "Controles discriminantes.",
-        "Procedimiento reproducible.",
-        "Conclusión proporcional a la evidencia."
-      ]
-    },
-    {
-      "title": "Reto de transferencia y revisión por pares",
-      "instructions": [
-        "Cambia una condición importante del caso y anticipa qué parte de la solución deja de ser válida.",
-        "Intercambia el producto con otra persona o utiliza una lista de revisión independiente.",
-        "Registra hallazgos por severidad: crítico, importante o editorial.",
-        "Corrige el producto y conserva una tabla antes-después con justificación."
-      ],
-      "tasks": [
-        "Transfiere el método a un caso distinto de separación de componentes y restauración y enumera supuestos que deben revalidarse.",
-        "Construye una explicación alternativa que también conecte Fourier 2D, filtros y artefactos periódicos.",
-        "Identifica una afirmación que exceda la evidencia y reescríbela.",
-        "Añade una figura o tabla cuya codificación visual pueda auditarse sin depender del color.",
-        "Formula una pregunta de examen que evalúe transferencia y escribe una rúbrica de tres niveles."
-      ],
-      "deliverables": [
-        "Producto revisado.",
-        "Registro antes-después.",
-        "Rúbrica de transferencia."
-      ],
-      "checking_criteria": [
-        "La revisión produce cambios verificables.",
-        "Las limitaciones son específicas.",
-        "La figura conserva unidades y procedencia.",
-        "La nueva pregunta no se responde por memorización."
+        "Caso 1. Incluye un paso adicional para volver a la primera muestra del siguiente periodo.",
+        "Caso 2. Dos copias desplazadas circularmente pueden tener el mismo módulo.",
+        "Caso 3. Distingue densidad de representación y capacidad de resolución del registro original.",
+        "Caso 4. Cada onda de Fourier se extiende por todo el campo."
       ]
     }
   ],
   "common_errors": [
     {
-      "error": "Tratar Fourier 2D como una etiqueta autosuficiente.",
-      "correction": "Definir entidades, escala, relaciones, observables y condiciones antes de usar Fourier 2D en una explicación."
+      "error": "El ancho periódico equivale a la distancia entre centros extremos.",
+      "correction": "Incluye un paso adicional para volver a la primera muestra del siguiente periodo."
     },
     {
-      "error": "Afirmar que una relación entre Fourier 2D y filtros demuestra mecanismo o causalidad.",
-      "correction": "Separar asociación, predicción, intervención y causalidad; proponer una comparación que discrimine explicaciones."
+      "error": "El espectro de magnitud basta para reconstruir posiciones.",
+      "correction": "Dos copias desplazadas circularmente pueden tener el mismo módulo."
     },
     {
-      "error": "Añadir artefactos periódicos después de ver el resultado.",
-      "correction": "Predefinir su papel, el análisis y el criterio de interpretación o declarar el análisis como exploratorio."
+      "error": "Poner cuatro veces más puntos separa siempre dos ondas cercanas.",
+      "correction": "Distingue densidad de representación y capacidad de resolución del registro original."
     },
     {
-      "error": "Presentar solo el resultado favorable y omitir controles o discrepancias.",
-      "correction": "Incluir fantoma o imagen sintética, repetición, anotador alternativo, perturbación conocida y conjunto externo, resultados negativos, fallos y cambios de procedimiento."
+      "error": "Suprimir un pico solo modifica los píxeles donde se ve la raya.",
+      "correction": "Cada onda de Fourier se extiende por todo el campo."
     },
     {
-      "error": "Generalizar la conclusión de Procesamiento frecuencial al uso clínico o real.",
-      "correction": "Una imagen visualmente convincente o una métrica global alta no demuestra validez clínica ni robustez fuera de distribución."
+      "error": "Todo pico fuera del origen representa interferencia.",
+      "correction": "Contrasta su dirección y frecuencia con patrones conocidos del objeto antes de suprimir componentes."
     }
   ],
   "self_assessment": [
     {
-      "question": "¿Cuál es la unidad de observación adecuada para estudiar separación de componentes y restauración?",
-      "answer": "Depende de la pregunta; debe declararse una entidad concreta y distinguirse de sus niveles superiores e inferiores.",
-      "reasoning": "La respuesta debe conectar definición, evidencia, método y límite.",
-      "common_error": "Confundir células, muestras, sujetos, dispositivos o instituciones como si fueran réplicas equivalentes."
+      "question": "¿Qué separación espectral producen 100 columnas espaciadas 0,2 mm?",
+      "answer": "0,05 ciclos/mm.",
+      "reasoning": "El periodo espacial implícito de la fila abarca 20 mm.",
+      "objective_ids": [
+        "U4-LO1"
+      ]
     },
     {
-      "question": "¿Cómo se relacionan Fourier 2D y filtros?",
-      "answer": "Mediante una relación con dirección, condición y evidencia verificable; artefactos periódicos puede modificar o contextualizar esa relación.",
-      "reasoning": "La respuesta debe conectar definición, evidencia, método y límite.",
-      "common_error": "Responder con una lista de definiciones sin explicar la relación."
+      "question": "¿Qué unidades tiene el índice de una celda antes de calibrarlo?",
+      "answer": "Es un entero sin dimensión.",
+      "reasoning": "Contar ciclos en el campo no aporta la longitud física de ese campo.",
+      "objective_ids": [
+        "U4-LO1"
+      ]
     },
     {
-      "question": "¿Qué dato apoya una afirmación sobre artefactos periódicos?",
-      "answer": "Datos originales, metadatos dicom, fantomas o referencias, métricas, anotaciones y evaluación externa, elegido de acuerdo con el tipo de afirmación.",
-      "reasoning": "La respuesta debe conectar definición, evidencia, método y límite.",
-      "common_error": "Usar una fuente secundaria o una visualización sin procedencia como prueba suficiente."
+      "question": "¿Qué media corresponde a una componente continua de 240 en una matriz 4 × 5 sin normalizar?",
+      "answer": "Doce.",
+      "reasoning": "Se divide la suma por los veinte elementos.",
+      "objective_ids": [
+        "U4-LO2"
+      ]
     },
     {
-      "question": "¿Qué hace que un control sea discriminante?",
-      "answer": "Que las explicaciones rivales predigan resultados diferentes y que el control mida precisamente esa diferencia.",
-      "reasoning": "La respuesta debe conectar definición, evidencia, método y límite.",
-      "common_error": "Añadir un control que no puede cambiar la interpretación."
+      "question": "¿Cambia la resolución espacial al aplicar fftshift?",
+      "answer": "Permanece igual.",
+      "reasoning": "Se reordenan coeficientes sin incorporar mediciones.",
+      "objective_ids": [
+        "U4-LO2"
+      ]
     },
     {
-      "question": "¿Qué debe contener un resultado reproducible?",
-      "answer": "Pregunta, datos o premisas, diccionario, procedimiento, parámetros, versiones, controles, resultados y registro de cambios.",
-      "reasoning": "La respuesta debe conectar definición, evidencia, método y límite.",
-      "common_error": "Entregar únicamente una figura final o un archivo ejecutado."
+      "question": "¿Dónde pierde influencia una estructura al aplicar una ventana de Hann bidimensional centrada?",
+      "answer": "Cerca del borde.",
+      "reasoning": "La ponderación local decrece hacia los extremos.",
+      "objective_ids": [
+        "U4-LO3"
+      ]
     },
     {
-      "question": "¿Cómo se informa una conclusión sensible a un supuesto?",
-      "answer": "Se muestra el resultado bajo valores plausibles, se identifica el punto de cambio y se limita la recomendación.",
-      "reasoning": "La respuesta debe conectar definición, evidencia, método y límite.",
-      "common_error": "Elegir el escenario que confirma la conclusión y ocultar los demás."
+      "question": "¿Puede una línea brillante recta producir un espectro extendido?",
+      "answer": "Sí.",
+      "reasoning": "Localizar una transición abrupta requiere combinar muchas frecuencias.",
+      "objective_ids": [
+        "U4-LO3"
+      ]
     },
     {
-      "question": "¿Qué afirmación no puede sostener esta unidad sobre separación de componentes y restauración?",
-      "answer": "Una imagen visualmente convincente o una métrica global alta no demuestra validez clínica ni robustez fuera de distribución.",
-      "reasoning": "La respuesta debe conectar definición, evidencia, método y límite.",
-      "common_error": "Confundir una actividad educativa o un caso simulado con validación real."
+      "question": "¿Qué hace una máscara con valor cero solo en la componente continua?",
+      "answer": "Resta la media de toda la imagen.",
+      "reasoning": "La base asociada al origen tiene valor constante.",
+      "objective_ids": [
+        "U4-LO4"
+      ]
     },
     {
-      "question": "¿Qué demuestra dominio de Procesamiento frecuencial?",
-      "answer": "Producir un pipeline de imagen reproducible con informe cuantitativo auditable, explicar los conceptos, resolver un caso nuevo y corregir errores con evidencia.",
-      "reasoning": "La respuesta debe conectar definición, evidencia, método y límite.",
-      "common_error": "Equiparar dominio con reconocer términos o repetir una solución."
+      "question": "¿Por qué inspeccionar la parte imaginaria tras invertir un espectro filtrado de datos reales?",
+      "answer": "Permite detectar asimetrías de la operación.",
+      "reasoning": "Un residuo grande respecto a la escala de la señal sugiere revisar la máscara.",
+      "objective_ids": [
+        "U4-LO4"
+      ]
+    },
+    {
+      "question": "En una malla de 120 columnas a 0,25 mm hay franjas verticales cada 3 mm. ¿Dónde buscarías el par de picos de una onda cosenoidal en un espectro centrado?",
+      "answer": "Sobre el eje horizontal a diez celdas a cada lado del origen.",
+      "reasoning": "Caben diez periodos en 30 mm. Comprueba el residuo tras atenuar ese par, pues un patrón del objeto con el mismo periodo también perdería contraste.",
+      "objective_ids": [
+        "U4-LO5"
+      ]
     }
   ],
   "biomedical_connections": [
     {
-      "topic": "Aplicación principal",
-      "connection": "Separación de componentes y restauración."
-    },
-    {
-      "topic": "Evidencia",
-      "connection": "Datos originales, metadatos dicom, fantomas o referencias, métricas, anotaciones y evaluación externa."
-    },
-    {
-      "topic": "Calidad",
-      "connection": "Trazabilidad, controles, sensibilidad, reproducibilidad y revisión de discrepancias."
-    },
-    {
-      "topic": "Límite",
-      "connection": "Una imagen visualmente convincente o una métrica global alta no demuestra validez clínica ni robustez fuera de distribución."
+      "topic": "Aplicación",
+      "connection": "Base para análisis de imagen médica, segmentación y cuantificación."
     }
   ],
   "sources": [
+    {
+      "title": "Filtros y umbrales",
+      "organization": "scikit-image",
+      "url": "https://scikit-image.org/docs/stable/api/skimage.filters.html",
+      "type": "Referencia de estudio",
+      "description": "Consultar gaussian, median, sobel, butterworth y threshold_otsu según la tarea.",
+      "verification_status": "recommended_future_review"
+    },
+    {
+      "title": "Discrete Fourier Transform",
+      "organization": "NumPy",
+      "url": "https://numpy.org/doc/stable/reference/routines.fft.html",
+      "type": "Referencia de estudio",
+      "description": "Convención de signos, normalización, orden de frecuencias y transformada en dos dimensiones.",
+      "verification_status": "recommended_future_review"
+    },
+    {
+      "title": "Using window functions with images",
+      "organization": "scikit-image",
+      "url": "https://scikit-image.org/docs/stable/auto_examples/filters/plot_window.html",
+      "type": "Referencia de estudio",
+      "description": "Discontinuidades en los límites y efecto de la ventana.",
+      "verification_status": "recommended_future_review"
+    },
     {
       "title": "NIBIB Science Topics",
       "organization": "NIBIB",
@@ -361,31 +347,33 @@
       "type": "datos abiertos",
       "description": "Colecciones de imagen con metadatos de investigación.",
       "verification_status": "official_or_open_resource_checked_2026-08"
-    },
-    {
-      "title": "MONAI documentation",
-      "organization": "MONAI Consortium",
-      "url": "https://docs.monai.io/",
-      "type": "documentación",
-      "description": "Flujos reproducibles de aprendizaje profundo en imagen médica.",
-      "verification_status": "official_or_open_resource_checked_2026-08"
-    },
-    {
-      "title": "QIBA",
-      "organization": "Radiological Society of North America",
-      "url": "https://www.rsna.org/research/quantitative-imaging-biomarkers-alliance",
-      "type": "iniciativa de calidad",
-      "description": "Perfiles y metrología para biomarcadores cuantitativos de imagen.",
-      "verification_status": "official_or_open_resource_checked_2026-08"
-    },
-    {
-      "title": "ImageJ documentation",
-      "organization": "National Institutes of Health",
-      "url": "https://imagej.net/",
-      "type": "software abierto",
-      "description": "Procesamiento, medición y automatización de imágenes científicas.",
-      "verification_status": "official_or_open_resource_checked_2026-08"
     }
   ],
-  "editorial_notice": "Material educativo con desarrollo interno completo y estado review. Requiere revisión disciplinar externa antes de considerarse verificado; no sustituye formación práctica supervisada, evaluación profesional, diagnóstico, tratamiento, certificación ni conformidad regulatoria."
+  "editorial_notice": "Material educativo con ejemplos sintéticos. Las respuestas permiten practicar y contrastar el razonamiento. Quedan pendientes la revisión disciplinar independiente y el pilotaje. No constituye orientación clínica ni acredita competencia profesional.",
+  "assessment_blueprint": {
+    "review_status": "draft_pending_external_review",
+    "enforce_objective_coverage": true,
+    "objectives": [
+      {
+        "id": "U4-LO1",
+        "description": "Convertir índices de Fourier a frecuencias espaciales."
+      },
+      {
+        "id": "U4-LO2",
+        "description": "Interpretar módulo, fase y simetría."
+      },
+      {
+        "id": "U4-LO3",
+        "description": "Reconocer fuga y efectos de ventana."
+      },
+      {
+        "id": "U4-LO4",
+        "description": "Comprobar el resultado de una máscara frecuencial."
+      },
+      {
+        "id": "U4-LO5",
+        "description": "Localizar periodicidades en un espectro bidimensional y diseñar una prueba de filtrado que permita detectar pérdidas de estructura."
+      }
+    ]
+  }
 }

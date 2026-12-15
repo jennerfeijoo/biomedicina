@@ -82,6 +82,10 @@ function renderPurpose(course) {
 
     const questions = element("div", "course-diagnostic");
     (diagnostic.questions || []).forEach((item, index) => {
+      if (typeof item === "string" || !item.answer) {
+        questions.appendChild(element("p", "course-question", `${index + 1}. ${item.question || item}`));
+        return;
+      }
       const question = element("details", "course-question");
       question.appendChild(element("summary", "", `${index + 1}. ${item.question}`));
       question.appendChild(element("p", "", item.answer));
@@ -190,7 +194,7 @@ function renderPurpose(course) {
         const tr = element("tr");
         tr.appendChild(element("td", "", item.criterion));
         tr.appendChild(element("td", "", `${item.weight_percent} %`));
-        tr.appendChild(element("td", "", item.excellent));
+        tr.appendChild(element("td", "", item.excellent || item.description || "—"));
         tbody.appendChild(tr);
       });
       table.appendChild(tbody);
@@ -214,7 +218,8 @@ function renderPurpose(course) {
       link.target = "_blank";
       link.rel = "noopener noreferrer";
       item.appendChild(link);
-      item.appendChild(document.createTextNode(` — ${resource.organization}. ${resource.role}`));
+      const context = [resource.organization, resource.role || resource.description || resource.type].filter(Boolean);
+      if (context.length) item.appendChild(document.createTextNode(" — " + context.join(". ")));
       list.appendChild(item);
     }
     wrapper.appendChild(list);
@@ -284,5 +289,5 @@ function renderPurpose(course) {
   if (unit) target.searchParams.set('unidad',String(Number(unit[1])));
   link.href = target.href;link.textContent = 'Consultar banco y comenzar evaluación →';
   section.append(title,p,link);
-  (document.querySelector('main article') || document.querySelector('main'))?.append(section);
+  (document.querySelector(isUnit ? '.unit-lesson' : '#evaluacion') || document.querySelector('main'))?.append(section);
 })();

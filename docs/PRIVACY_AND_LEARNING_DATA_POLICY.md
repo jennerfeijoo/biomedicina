@@ -2,7 +2,9 @@
 
 ## Estado actual
 
-La versión pública actual no ofrece cuentas ni almacena progreso personal. Esta política define las condiciones que deben cumplirse antes de habilitar esas funciones.
+La versión pública actual no ofrece cuentas ni almacena progreso personal. La biblioteca opcional guarda únicamente las rutas relativas de los cursos y unidades que se marcan de forma explícita. La clave local es `citonauta:saved:v1`. No se envían estos enlaces ni las respuestas al servidor. En un equipo compartido, otros usuarios del mismo perfil del navegador pueden ver la lista. Para vaciarla, quita los enlaces desde Guardados o borra los datos del sitio. La web y sus evaluaciones pueden utilizarse aunque el almacenamiento local esté desactivado.
+
+Esta política define las condiciones que deben cumplirse antes de habilitar esas funciones.
 
 ## Minimización
 

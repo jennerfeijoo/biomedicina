@@ -357,7 +357,7 @@ def validate_contract(static_hash: str, dynamic_hash: str, negative_hash: str, a
     for key, wanted in expected_identity.items():
         if contract.get(key) != wanted:
             raise ValueError(f"practice contract {key} is incorrect")
-    if contract.get("provisional_internal_authorization") != str(AUTH_PATH.relative_to(ROOT)):
+    if contract.get("provisional_internal_authorization") != AUTH_PATH.relative_to(ROOT).as_posix():
         raise ValueError("practice contract does not reference the provisional authorization")
 
     practices = contract.get("practices")
@@ -426,8 +426,8 @@ def validate_repository_state() -> None:
         raise ValueError("central package lacks Unit 2 practice implementation")
     expected_section = {
         "status": "implemented_internal_review",
-        "contract": str(CONTRACT_PATH.relative_to(ROOT)),
-        "document": str(DOC_PATH.relative_to(ROOT)),
+        "contract": CONTRACT_PATH.relative_to(ROOT).as_posix(),
+        "document": DOC_PATH.relative_to(ROOT).as_posix(),
         "validation": "scripts/validate_bioinstrumentation_u2_practices.py",
         "practice_ids": ["U2-P1", "U2-P2", "U2-P3"],
         "network_required_in_ci": False,

@@ -201,7 +201,8 @@
     (item.subject_ids || []).slice(0, 2).forEach((subjectId) => {
       const course = state.courses.find((entry) => entry.id === subjectId);
       if (!course) return;
-      const chip = document.createElement("span");
+      const chip = document.createElement("a");
+      chip.href = course.path;
       chip.className = "result-chip";
       chip.textContent = course.title;
       meta.append(chip);
@@ -218,7 +219,19 @@
       .filter(Boolean)
       .join(" · ");
 
-    article.append(meta, title, summary, details);
+    const reading = document.createElement("details");
+    const prompt = document.createElement("summary");
+    prompt.textContent = "Método, resultado y límite";
+    reading.append(prompt);
+    for (const text of [...item.methods, ...item.key_findings, ...item.limitations]) {
+      const note = document.createElement("p");
+      note.textContent = text;
+      reading.append(note);
+    }
+    const source = document.createElement("a");
+    source.href = item.source_url;
+    source.textContent = "Leer original en arXiv ↗";
+    article.append(meta, title, summary, details, reading, source);
     return article;
   }
 
@@ -302,7 +315,9 @@
 
     state.tracks = tracksPayload.tracks;
     state.courses = annotateTracks([...coreCourses, ...provisionalCourses], state.tracks);
-    state.research = researchPayload.items || [];
+    state.research = (researchPayload.items || []).filter(item =>
+      ["screened", "verified", "updated"].includes(item.review_status) && /^https:\/\//.test(item.source_url)
+    );
   }
 
   async function boot() {

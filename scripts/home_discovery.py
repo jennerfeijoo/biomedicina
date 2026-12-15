@@ -3,6 +3,18 @@ from html import escape
 import re
 
 
+SYMBOLS = (
+    '<ellipse cx="20" cy="20" rx="18" ry="7" transform="rotate(40 20 20)"/><ellipse cx="20" cy="20" rx="18" ry="7" transform="rotate(-40 20 20)"/><circle cx="20" cy="20" r="2"/>',
+    '<path d="M7 3c0 20 26 14 26 34M32 3C32 23 7 17 7 37M9 10h21M14 15h12M14 25h12M10 30h20"/>',
+    '<path d="M8 32a9 9 0 0 1 0-13L19 8a9 9 0 0 1 13 13L21 32a9 9 0 0 1-13 0ZM13 14l13 13M21 12l3-3"/>',
+    '<rect x="9" y="9" width="22" height="22" rx="4"/><path d="M14 3v6m6-6v6m6-6v6M14 31v6m6-6v6m6-6v6M3 14h6m-6 6h6m-6 6h6m22-12h6m-6 6h6m-6 6h6"/><rect x="15" y="15" width="10" height="10" rx="2"/>',
+    '<path d="M2 21h7l4-9 5 20 5-26 4 15h11"/>',
+    '<circle cx="24" cy="7" r="4"/><path d="m6 19 8-7 8 4 5 6 9-3M22 16l-6 10-10 9m10-9 10 1 6 9"/>',
+    '<ellipse cx="20" cy="9" rx="14" ry="5"/><path d="M6 9v22c0 7 28 7 28 0V9M6 20c0 7 28 7 28 0"/>',
+    '<circle cx="20" cy="20" r="16"/><ellipse cx="20" cy="20" rx="7" ry="16"/><path d="M4 20h32M8 10q12 6 24 0M8 30q12-6 24 0"/>',
+)
+
+
 def render_discovery(payload):
     tracks = {track['id']: track for track in payload['tracks']}
     families, sections = [], []
@@ -12,6 +24,7 @@ def render_discovery(payload):
         description = escape(group['description'])
         families.append(
             f'<a class="entry-card" href="#rutas-{group_id}">'
+            f'<svg class="entry-icon" viewBox="0 0 40 40" aria-hidden="true">{SYMBOLS[(number - 1) % len(SYMBOLS)]}</svg>'
             f'<span class="entry-number">{number:02d}</span>'
             f'<div><h3>{title}</h3><p>{description}</p></div>'
             f'<span class="entry-action">Explorar {len(group["tracks"])} rutas →</span></a>'

@@ -6,13 +6,20 @@ for(const c of index.courses){
  const banks=c.units.map(u=>{
   const bytes=fs.readFileSync(u.source);assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),u.sha256,`Stale bank ${u.source}`);
   const b=core.buildBank(JSON.parse(bytes));assert.equal(b.items.length,u.questions);assert.equal(b.blocked,u.blocked);
+  assert.equal(b.requiredObjectives.length, u.reserved_objectives);
   for(const q of b.items){assert(q.answer.trim());assert(q.prompt.trim());assert(!/undefined|\[object Object\]/.test(q.prompt+q.answer+q.explanation));assert(q.source===u.source);assert(q.pointer.startsWith('/'));}items+=b.items.length;
   if(u.unit_test_available){for(let seed=0;seed<5;seed++)check(core.select([b],15,String(seed)),15,[u.unit]);units++;}
   if(u.blocked)assert.throws(()=>core.select([b],15,'blocked'));
   return b;
  });
  if(c.final_test_available){
-  for(let seed=0;seed<30;seed++)check(core.select(banks,50,String(seed)),50,c.units.map(u=>u.unit));
+  for (let seed=0; seed<30; seed++) {
+   const qs = core.select(banks,50,String(seed));
+   check(qs,50,c.units.map(u=>u.unit));
+   for (const b of banks) {
+    for (const id of b.requiredObjectives) assert(qs.some(q => q.unit === b.unit && q.objectiveIds?.includes(id)), c.id + '/' + id);
+   }
+  }
   assert.deepEqual(core.select(banks,50,'same'),core.select(banks,50,'same'));
   assert.notDeepEqual(core.select(banks,50,'one').map(q=>q.id),core.select(banks,50,'two').map(q=>q.id));finals++;
  } else assert.throws(()=>core.select(banks,50,'blocked'));
@@ -48,16 +55,24 @@ assert.throws(()=>core.select(modelingBanks,35,'insufficient-coverage'),/objetiv
 const missing=JSON.parse(JSON.stringify(modelingBanks[0]));missing.items=missing.items.filter(q=>!q.objectiveIds?.includes('U1-LO1'));
 assert.throws(()=>core.select([missing],15,'missing-objective'),/objetivo/);
 
-// Partial rewrite: two usable unit banks must not silently unlock the final.
-const imageFoundations=index.courses.find(c=>c.id==='tratamiento-digital-imagenes');
-assert.equal(imageFoundations.final_test_available,false);
-for(const u of imageFoundations.units){
- const b=core.buildBank(JSON.parse(fs.readFileSync(u.source)));
- if(u.unit<=2){
-  assert.equal(b.blocked,false);assert.equal(b.items.length,60);assert.equal(b.requiredObjectives.length,6);
-  for(let seed=0;seed<40;seed++){
-   const qs=core.select([b],15,'image-foundations-'+seed);check(qs,15,[u.unit]);
-   for(const id of b.requiredObjectives)assert(qs.some(q=>q.objectiveIds?.includes(id)),id);
+
+// A reintroduced template must quarantine both the affected unit and the final.
+const images = index.courses.find(c => c.id === 'tratamiento-digital-imagenes');
+assert.equal(images.final_test_available, true);
+const imageBanks = images.units.map(u => core.buildBank(JSON.parse(fs.readFileSync(u.source))));
+for (const bank of imageBanks) {
+  assert.equal(bank.blocked, false);
+  assert.equal(bank.items.length, bank.unit <= 2 ? 60 : 30);
+  assert.equal(bank.requiredObjectives.length, bank.unit <= 2 ? 6 : 5);
+  for (let seed = 0; seed < 40; seed++) {
+    const qs = core.select([bank], 15, 'image-foundations-' + seed);
+    check(qs, 15, [bank.unit]);
+    for (const id of bank.requiredObjectives) assert(qs.some(q => q.objectiveIds?.includes(id)), id);
   }
- } else assert.equal(b.blocked,true);
 }
+const quarantine = JSON.parse(fs.readFileSync(images.units[2].source));
+quarantine.glossary[0].definition = 'Concepto de la unidad que debe definirse mediante entidades observables';
+const blocked = core.buildBank(quarantine);
+assert(blocked.blocked);
+assert.throws(() => core.select([blocked], 15, 'blocked'), /plantilla/);
+assert.throws(() => core.select([imageBanks[0], imageBanks[1], blocked, ...imageBanks.slice(3)], 50, 'blocked'), /plantilla/);

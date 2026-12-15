@@ -62,7 +62,7 @@ def validate_authorization(auth: dict[str, Any]) -> None:
         raise ValueError("authorization technical basis commit is incorrect")
     if basis.get("project_owner") != "jennerfeijoo" or basis.get("external_review_issue") != EXPECTED_ISSUE:
         raise ValueError("authorization basis owner or issue is incorrect")
-    if basis.get("inherited_governance_record") != str(INHERITED_AUTH_PATH.relative_to(ROOT)):
+    if basis.get("inherited_governance_record") != INHERITED_AUTH_PATH.relative_to(ROOT).as_posix():
         raise ValueError("inherited governance reference is incorrect")
 
     authority = auth.get("authority", {})
@@ -133,7 +133,7 @@ def validate_authorization(auth: dict[str, Any]) -> None:
     gate = auth.get("external_verification_gate", {})
     if gate.get("status") != "pending_external_professional_review":
         raise ValueError("external professional review is not pending")
-    if gate.get("handoff") != str(HANDOFF_PATH.relative_to(ROOT)) or gate.get("operational_issue") != EXPECTED_ISSUE:
+    if gate.get("handoff") != HANDOFF_PATH.relative_to(ROOT).as_posix() or gate.get("operational_issue") != EXPECTED_ISSUE:
         raise ValueError("external review handoff or issue is incorrect")
     if not isinstance(gate.get("required_before"), list) or len(gate["required_before"]) != 6:
         raise ValueError("external verification boundaries are incomplete")
@@ -178,7 +178,7 @@ def validate_repository_state() -> None:
         practice = load_json(PRACTICE_PATH)
         if practice.get("status") != "implemented_internal_review":
             raise ValueError("present practice implementation has an invalid status")
-        if practice.get("provisional_internal_authorization") != str(AUTH_PATH.relative_to(ROOT)):
+        if practice.get("provisional_internal_authorization") != AUTH_PATH.relative_to(ROOT).as_posix():
             raise ValueError("practice implementation does not reference this authorization")
         if practice.get("full_theory_drafting_authorized") is not False:
             raise ValueError("practice implementation expanded into theory")
