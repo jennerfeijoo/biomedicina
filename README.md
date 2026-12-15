@@ -4,6 +4,18 @@ CitoNauta es una plataforma educativa abierta para explorar ciencias básicas, b
 
 > Explorar la vida desde dentro, con los ojos del conocimiento.
 
+## Aplicación local
+
+En Windows abre **Iniciar CitoNauta.cmd**. También puedes ejecutar `python app.py` con Python 3.12 desde la raíz del proyecto. La aplicación usa la biblioteca estándar de Python y SQLite.
+
+- Abre [CitoNauta](http://127.0.0.1:8765/), el [atlas](http://127.0.0.1:8765/#atlas) o [Mis misiones](http://127.0.0.1:8765/misiones/).
+- En **Mis misiones**, busca una asignatura o filtra por **Con simulador**. En cada explicación puedes abrir su misión y repetir una etapa tantas veces como quieras.
+- El servidor personal guarda los intentos y las etapas superadas en `~/.citonauta/progreso.sqlite3`. Los navegadores conectados a esa instancia comparten el progreso. Para usar otro perfil, inicia el servidor con `--database ruta/a/otro.sqlite3`.
+- Cierra el servidor con **Ctrl + C**. Al volver a abrirlo, continúa desde la primera etapa pendiente.
+- La vista de lectura en GitHub Pages conserva el atlas. Las misiones, la corrección del servidor y el registro de progreso requieren la aplicación local. Las ilustraciones externas y MathJax pueden requerir Internet.
+
+Cada clase corresponde a un apartado explicativo. El motor construye cuatro etapas con sus textos y los casos, conceptos y errores de su unidad. La selección de material complementario se basa en palabras compartidas, así que a veces repasa un concepto de otro apartado de la misma unidad. Hay una quinta etapa de simulación en 13 clases seleccionadas. La puntuación registra práctica y carece de valor acreditativo.
+
 ## Estado del catálogo
 
 - 94 asignaturas en cuatro áreas académicas.
@@ -19,7 +31,7 @@ Una página navegable o un workflow verde demuestra integridad técnica, no vali
 
 ## Recorrido de estudio
 
-Explora una de las ocho familias de la portada o abre el buscador con **Ctrl + K** o **⌘ + K**. Busca una asignatura o una unidad por su nombre. Las etiquetas de la célula ilustrada enlazan con lecciones de Biología Celular y Tisular. El mapa curricular permite consultar los fundamentos recomendados y las asignaturas siguientes.
+Explora una de las ocho familias de la portada o abre el buscador con **Ctrl + K** o **⌘ + K**. Busca una asignatura o una unidad por su nombre. Las etiquetas de la célula abren una ficha sin mover la página. El atlas ofrece seis escenarios y 23 puntos que enlazan con 54 asignaturas. El mapa curricular permite consultar los fundamentos recomendados y las asignaturas siguientes.
 
 Usa **Guardar** en un curso o una unidad para añadir un enlace a **Guardados**. Los enlaces se conservan en este navegador hasta que los quites o elimines los datos del sitio. La visita a una página no registra dominio ni calificación.
 
@@ -65,18 +77,19 @@ Requiere Python 3.12 y Node.js 22 (para comprobar la sintaxis JavaScript). La ge
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements-dev.txt
-python -m http.server 8000
+python app.py
 ```
 
-Abra `http://localhost:8000`. En Windows active el entorno con `.venv\Scripts\Activate.ps1`.
+Abra `http://127.0.0.1:8765/`. En Windows active el entorno con `.venv\Scripts\Activate.ps1`.
 
 Para comprobar de forma opcional la lectura y los retos en todas las páginas de unidad, ejecute lo siguiente en un entorno con Chrome y Playwright para Python.
 
 ```bash
 python scripts/check_study_browser.py --channel chrome
+python scripts/check_missions_browser.py
 ```
 
-La comprobación funciona sobre los archivos locales sin acceso a sitios externos. Si usa el Chromium de Playwright, omita `--channel chrome`.
+La primera prueba revisa las lecciones y acepta el Chromium de Playwright si omites `--channel chrome`. La segunda inicia el servidor local con una base temporal, comprueba los 23 puntos del atlas y los simuladores en Chrome y recorre una misión en dos tamaños de pantalla.
 
 ## Generación y validación
 

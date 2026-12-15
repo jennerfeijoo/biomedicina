@@ -27,7 +27,7 @@
       const button = document.createElement("button");
       button.type = "button";
       button.className = "atlas-topic-button";
-      button.textContent = item.querySelector("summary").textContent.trim();
+      button.textContent = item.querySelector("summary").textContent.trim().replace(/^(\d+)\s*/, "$1 · ");
       button.setAttribute("aria-controls", readout.id);
       button.setAttribute("aria-pressed", "false");
       button.addEventListener("click", () => selectTopic(scene, item));
