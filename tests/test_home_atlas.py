@@ -3,6 +3,7 @@ import json
 from html.parser import HTMLParser
 from pathlib import Path
 import unittest
+import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -54,3 +55,14 @@ class AtlasTests(unittest.TestCase):
         for href in atlas.hrefs:
             if href.startswith("#"):
                 self.assertIn(href[1:], atlas.ids)
+
+    def test_interaction_does_not_jump_to_fragment(self):
+        subprocess.run(["node", str(ROOT / "tests" / "home_atlas_interaction.cjs")],
+                       cwd=ROOT, check=True)
+
+    def test_hero_preview_keeps_native_fallback(self):
+        html = (ROOT / "index.html").read_text(encoding="utf-8")
+        self.assertIn('id="hero-atlas-panel"', html)
+        self.assertIn('aria-label="Explorar la célula" hidden', html)
+        for name in ("membrana", "nucleo", "mitocondria"):
+            self.assertIn('href="#atlas-celula-' + name + '"', html)
