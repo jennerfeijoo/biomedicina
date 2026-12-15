@@ -21,6 +21,7 @@ from pathlib import Path
 from typing import Any
 
 from site_metadata import add_metadata, write_discovery_files
+from study_prompts import opener, with_counterexample
 
 from advanced_unit_renderer import (
     advanced_replacements,
@@ -1195,7 +1196,8 @@ def render_unit_page(template: str, area: dict[str, Any], course: dict[str, Any]
     }
     advanced_unit = load_advanced_unit(ROOT, course["id"], unit_number)
     if advanced_unit is not None:
-        replacements.update(advanced_replacements(advanced_unit))
+        replacements.update(advanced_replacements(with_counterexample(advanced_unit)))
+    replacements["study_opener"] = opener(course["id"], advanced_unit)
     output = template
     source_path = ROOT / "data" / "courses" / course["id"] / "units" / f"unit-{unit_number:02d}.json"
     if not source_path.exists():
@@ -1403,6 +1405,7 @@ def render_subject(template: str, area: dict[str, Any], subject: dict[str, Any],
         "area_path": area_path,
         "previous_link": render_nav_link(output_path, previous_subject, "←", "secondary"),
         "next_link": render_nav_link(output_path, next_subject, "", "", "→"),
+        "study_opener": opener(subject["id"]),
         "biomedical_connection": escape(subject.get("biomedical_connection", "Conexión biomédica pendiente de desarrollo.")),
         "level": escape(subject.get("level", "Pregrado universitario")),
         "status": escape(subject.get("status", "placeholder")),

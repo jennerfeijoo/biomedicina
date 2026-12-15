@@ -8,13 +8,14 @@ idempotent and auditable.
 from __future__ import annotations
 
 import argparse
-import html
 import json
 import re
 from pathlib import Path
 from typing import Any
 
 from site_metadata import add_metadata
+from study_prompts import opener
+from advanced_unit_renderer import render_glossary, render_self_assessment, render_worked_examples
 
 ROOT = Path(__file__).resolve().parents[1]
 CURRICULUM_PATH = ROOT / "data" / "citonauta_curriculum.json"
@@ -26,10 +27,6 @@ BLOCK_RE = re.compile(
     rf"\s*{re.escape(START_MARKER)}.*?{re.escape(END_MARKER)}\s*",
     re.DOTALL,
 )
-
-
-def esc(value: Any) -> str:
-    return html.escape(str(value or ""), quote=True)
 
 
 def load_json(path: Path) -> dict[str, Any]:
@@ -63,56 +60,32 @@ def override_keys() -> list[tuple[str, int]]:
     return keys
 
 
-def render_self_assessment(unit: dict[str, Any]) -> str:
-    questions = unit.get("self_assessment")
-    if not isinstance(questions, list) or not questions:
-        return ""
-    panels: list[str] = []
-    for number, item in enumerate(questions, start=1):
-        if not isinstance(item, dict):
-            continue
-        question = str(item.get("question", "")).strip()
-        answer = str(item.get("answer", "")).strip()
-        reasoning = str(item.get("reasoning") or item.get("explanation") or "").strip()
-        if not question:
-            continue
-        body = f"<p><strong>Respuesta:</strong> {esc(answer)}</p>" if answer else ""
-        if reasoning:
-            body += f"<p><strong>Razonamiento:</strong> {esc(reasoning)}</p>"
-        panels.append(
-            f'<details class="answer-panel"><summary>{number}. {esc(question)}</summary>{body}</details>'
-        )
-    if not panels:
-        return ""
-    return (
-        f"\n{START_MARKER}\n"
-        '<section class="section authored-self-assessment">'
-        '<div class="section-header"><h2>Autoevaluación con respuestas</h2>'
-        '<p>Las respuestas proceden del contenido avanzado validado de esta unidad.</p></div>'
-        '<div class="assessment-panels">'
-        + "".join(panels)
-        + "</div></section>\n"
-        f"{END_MARKER}\n"
-    )
-
-
 def expected_page(original: str, unit: dict[str, Any]) -> str:
     cleaned = BLOCK_RE.sub("\n", original)
+    cleaned = re.sub(r'\s*<aside class="study-opener">.*?</aside>\s*', "\n", cleaned, flags=re.S)
+    opening = opener(unit["subject_id"], unit)
+    cleaned = re.sub(r"</article>\s*", lambda _: f"</article>\n{opening}\n", cleaned, count=1)
     if 'data-authored-unit="true"' not in cleaned:
         cleaned = cleaned.replace(
             '<main id="contenido"',
             '<main id="contenido" data-authored-unit="true"',
             1,
         )
-    folded = cleaned.casefold()
-    has_self_assessment = "autoevaluación" in folded or "autoevaluacion" in folded
-    if not has_self_assessment:
-        block = render_self_assessment(unit)
-        if not block:
-            raise ValueError("la página carece de autoevaluación y el JSON no aporta preguntas")
-        if "</main>" not in cleaned:
-            raise ValueError("no se encontró el cierre </main>")
-        cleaned = cleaned.replace("</main>", block + "</main>", 1)
+    if "</main>" not in cleaned or not unit.get("self_assessment"):
+        raise ValueError("la página requiere un contenido principal y preguntas con respuesta")
+    # Keep manual open questions as written. They are separate from the
+    # advanced questions with explanations and should not suppress them.
+    blocks = [
+        ("caso", "Ejemplos y casos resueltos", render_worked_examples(unit)),
+        ("autoevaluacion", "Autoevaluación con respuestas", render_self_assessment(unit)),
+        ("glosario", "Glosario disciplinar", render_glossary(unit)),
+    ]
+    content = "\n".join(
+        f'<section class="section" id="{key}"><div class="section-header"><h2>{title}</h2></div>\n{body}\n</section>'
+        for key, title, body in blocks
+    )
+    block = f"\n{START_MARKER}\n{content}\n{END_MARKER}\n"
+    cleaned = cleaned.replace("</main>", block + "</main>", 1)
     return "\n".join(line.rstrip() for line in cleaned.splitlines()).rstrip() + "\n"
 
 

@@ -299,6 +299,45 @@ def render_figure(item: dict[str, Any]) -> str:
     )
 
 
+def render_theory_text(unit: dict[str, Any], paragraphs: list[str]) -> list[str]:
+    """Let readers predict the answer in lessons that embed complete Q&A in prose.
+
+    Only restructure an exact match to the assessment text. The nested response
+    and the normal paragraphs remain readable with scripts disabled.
+    """
+    pairs = []
+    for item in as_dict_list(unit.get("self_assessment")):
+        question = str(item.get("question") or "").strip()
+        answer = " ".join(str(item[k]).strip() for k in ("answer", "reasoning") if item.get(k))
+        if question and answer:
+            pairs.append((question, answer))
+    output = []
+    for text in paragraphs:
+        rest = text
+        questions = []
+        for prompt, answer in pairs:
+            full = f"{prompt} {answer}"
+            if rest.startswith(full):
+                questions.append(f'<details class="study-prediction"><summary>{esc(prompt)}</summary>'
+                                 f'<p>{esc(answer)}</p></details>')
+                rest = rest[len(full):].strip()
+        if questions and not rest:
+            output.extend(questions)
+        elif text.startswith("Caso de estudio. "):
+            for example in as_dict_list(unit.get("worked_examples")):
+                scenario = str(example.get("scenario") or "").strip()
+                start = f"Caso de estudio. {scenario} "
+                if scenario and text.startswith(start):
+                    output.append(f'<details class="study-prediction"><summary>{esc(start.strip())}</summary>'
+                                  f'<p>{esc(text[len(start):])}</p></details>')
+                    break
+            else:
+                output.append(f"        <p>{esc(text)}</p>")
+        else:
+            output.append(f"        <p>{esc(text)}</p>")
+    return output
+
+
 def render_theory_sections(unit: dict[str, Any]) -> str:
     rendered: list[str] = [f"      {ADVANCED_MARKER}"]
     for index, section in enumerate(as_dict_list(unit.get("theory_sections")), start=1):
@@ -307,11 +346,11 @@ def render_theory_sections(unit: dict[str, Any]) -> str:
         equations = section.get("equations") if isinstance(section.get("equations"), list) else []
         key_points = as_text_list(section.get("key_points"))
 
-        rendered.append('      <article class="lesson-topic advanced-theory-section">')
+        rendered.append(f'      <article class="lesson-topic advanced-theory-section" id="idea-{index}">')
         rendered.append(f'        <p class="eyebrow">Desarrollo {index}</p>')
         rendered.append(f"        <h3>{esc(heading)}</h3>")
         rendered.extend(render_figure(figure) for figure in as_dict_list(section.get("figures")))
-        rendered.extend(f"        <p>{esc(paragraph)}</p>" for paragraph in paragraphs)
+        rendered.extend(render_theory_text(unit, paragraphs))
 
         equation_html = [render_equation(item) for item in equations]
         equation_html = [item for item in equation_html if item]
@@ -338,11 +377,13 @@ def render_worked_examples(unit: dict[str, Any]) -> str:
     rendered: list[str] = []
     for index, example in enumerate(examples, start=1):
         title = str(example.get("title") or f"Ejemplo {index}").strip()
-        scenario = str(example.get("scenario") or "").strip()
-        answer = str(example.get("answer") or "").strip()
-        steps = as_text_list(example.get("reasoning_steps"))
-        interpretation = str(example.get("interpretation") or example.get("conclusion") or "").strip()
-        raw_limitations = example.get("limitations")
+        scenario = str(example.get("scenario") or example.get("problem") or "").strip()
+        answer = str(example.get("answer") or example.get("solution") or example.get("result")
+                     or example.get("expected_output") or "").strip()
+        raw_steps = example.get("reasoning_steps") or example.get("steps") or example.get("reasoning")
+        steps = as_text_list([raw_steps] if isinstance(raw_steps, str) else raw_steps)
+        interpretation = str(example.get("interpretation") or example.get("conclusion") or example.get("takeaway") or "").strip()
+        raw_limitations = example.get("limitations") or example.get("limits") or example.get("interpretation_limit")
         # Older authored units contain a single prose caveat rather than a list.
         # Keep it as one item; do not silently discard it or split into characters.
         limitations = as_text_list(
@@ -353,13 +394,31 @@ def render_worked_examples(unit: dict[str, Any]) -> str:
         rendered.append(f"        <h3>{esc(title)}</h3>")
         if scenario:
             rendered.append(f"        <p><strong>Situación.</strong> {esc(scenario)}</p>")
+        if example.get("task"):
+            rendered.append(f'<p><strong>Tu reto.</strong> {esc(example["task"])}</p>')
         if steps:
             rendered.append("        <h4>Razonamiento paso a paso</h4>")
             rendered.append(render_text_list(steps, ordered=True, css_class="case-steps"))
+        if example.get("pseudocode"):
+            rendered.append("<h4>Pseudocódigo</h4>")
+            rendered.append(render_text_list(as_text_list(example["pseudocode"]), ordered=True))
+        if example.get("code"):
+            rendered.append(f'<pre><code>{esc(example["code"])}</code></pre>')
+        for equation in example.get("equations", []):
+            rendered.append(render_equation(equation))
+        calculation = example.get("calculation")
+        if calculation and not calculation.startswith("No requiere cálculo adicional"):
+            rendered.append(f"<p><strong>Cálculo.</strong> {esc(calculation)}</p>")
         if answer:
             rendered.append(f"        <p><strong>Solución.</strong> {esc(answer)}</p>")
         if interpretation:
             rendered.append(f"        <p><strong>Interpretación.</strong> {esc(interpretation)}</p>")
+        if example.get("verification"):
+            rendered.append("<h4>Comprueba el resultado</h4>")
+            rendered.append(render_text_list(as_text_list(example["verification"])))
+        transfer = example.get("transfer_question") or example.get("transfer")
+        if transfer:
+            rendered.append(f"<p><strong>Un paso más.</strong> {esc(transfer)}</p>")
         if limitations:
             rendered.append("        <h4>Limitaciones</h4>")
             rendered.append(render_text_list(limitations))
@@ -414,7 +473,10 @@ def render_common_errors(unit: dict[str, Any]) -> str:
     for item in errors:
         if isinstance(item, dict):
             error = str(item.get("error") or item.get("misconception") or "").strip()
-            correction = str(item.get("correction") or item.get("explanation") or "").strip()
+            correction = str(item.get("correction") or item.get("explanation") or item.get("recovery") or "").strip()
+            why = item.get("why_it_fails") or item.get("why")
+            if why:
+                correction = f"{why} {correction}".strip()
             if error and correction:
                 items.append(
                     "        <li>"
@@ -443,9 +505,9 @@ def render_self_assessment(unit: dict[str, Any]) -> str:
     panels: list[str] = []
     for number, item in enumerate(questions, start=1):
         question = str(item.get("question") or "").strip()
-        answer = str(item.get("answer") or "").strip()
+        answer = str(item.get("answer") or item.get("expected_answer") or "").strip()
         reasoning = str(item.get("reasoning") or item.get("explanation") or "").strip()
-        common_error = str(item.get("common_error") or "").strip()
+        common_error = str(item.get("common_error") or item.get("error_prevented") or "").strip()
         if not question:
             continue
         body = [f"        <p><strong>Respuesta:</strong> {esc(answer)}</p>"] if answer else []
@@ -511,7 +573,9 @@ def render_topics(unit: dict[str, Any]) -> str:
     headings = [item for item in headings if item]
     if not headings:
         headings = as_text_list(unit.get("topics"))
-    return render_text_list(headings)
+        return render_text_list(headings)
+    links = [f'<li><a href="#idea-{i}">{esc(text)}</a></li>' for i, text in enumerate(headings, 1)]
+    return '<ol class="study-map">' + "".join(links) + "</ol>"
 
 
 def render_synthesis(unit: dict[str, Any]) -> str:

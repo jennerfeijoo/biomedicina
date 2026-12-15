@@ -59,6 +59,11 @@ def add_metadata(source: str, relative_path: str) -> str:
         f'<meta name="twitter:description" content="{description}" />',
         '<!-- site-metadata:end -->',
     ]
+    if re.search(r"/unidades/unidad-\d+\.html$", relative_path):
+        tags[3:3] = [
+            f'<link rel="stylesheet" href="{prefix}assets/css/study.css" />',
+            f'<script src="{prefix}assets/js/study.js" defer></script>',
+        ]
     return re.sub(r'\s*</head>', lambda _: '\n  ' + '\n  '.join(tags) + '\n</head>', source, count=1)
 
 

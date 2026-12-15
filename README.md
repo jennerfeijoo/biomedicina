@@ -23,6 +23,10 @@ Explora una de las ocho familias de la portada o abre el buscador con **Ctrl + K
 
 Usa **Guardar** en un curso o una unidad para añadir un enlace a **Guardados**. Los enlaces se conservan en este navegador hasta que los quites o elimines los datos del sitio. La visita a una página no registra dominio ni calificación.
 
+En cada unidad, intenta resolver **Antes de empezar** y abre la explicación. Los enlaces del mapa de contenidos llevan a cada idea. **Paso a paso** divide los párrafos largos en fragmentos y permite tocar los términos subrayados para consultar el glosario. **Reto rápido** combina términos del apartado con una pregunta de la unidad seleccionada por coincidencia de vocabulario.
+
+**Modo reto** ofrece cuatro actividades. Puedes adivinar conceptos, resolver casos, detectar errores y comparar una respuesta abierta con el razonamiento de la lección. Al cerrar una ronda puedes volver a practicar las tarjetas que marcaste para repasar, las que fallaste y aquellas en las que usaste una pista de vocabulario. Las notas se descartan al cambiar de tarjeta. El texto y las respuestas desplegables siguen disponibles sin JavaScript.
+
 Los [bancos de práctica](evaluaciones/index.html) separan el reconocimiento de términos de las preguntas abiertas. El [informe de cobertura](docs/learning-content-audit-2026-12-15.md) describe la selección por objetivos, las limitaciones de los bancos y la revisión pendiente.
 
 ## Fuentes del sitio
@@ -42,6 +46,8 @@ Cuando existe `data/courses/<course_id>/course.json`, esa carpeta tiene priorida
 sobre los archivos heredados. El HTML público y `data/generated_*` son salidas o
 espejos de compatibilidad y no deben mantenerse como fuentes académicas
 independientes. Consulte [el modelo académico canónico](docs/academic-content-model.md).
+
+Las preguntas iniciales de cada asignatura y los contraejemplos complementarios están en [data/study_prompts.json](data/study_prompts.json). A partir de la segunda unidad se selecciona una pregunta del propio material junto con su respuesta. La selección prioriza situaciones y preguntas que puedan entenderse por separado. Los enlaces y las tarjetas reutilizan la lección publicada. La asociación de una pregunta a un apartado es aproximada.
 
 ## Modelo de aprendizaje
 
@@ -63,6 +69,14 @@ python -m http.server 8000
 ```
 
 Abra `http://localhost:8000`. En Windows active el entorno con `.venv\Scripts\Activate.ps1`.
+
+Para comprobar de forma opcional la lectura y los retos en todas las páginas de unidad, ejecute lo siguiente en un entorno con Chrome y Playwright para Python.
+
+```bash
+python scripts/check_study_browser.py --channel chrome
+```
+
+La comprobación funciona sobre los archivos locales sin acceso a sitios externos. Si usa el Chromium de Playwright, omita `--channel chrome`.
 
 ## Generación y validación
 
